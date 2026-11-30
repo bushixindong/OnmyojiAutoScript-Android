@@ -33,9 +33,12 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 LOG_ROOT = ROOT / ".workbuddy" / "build-console"
-PHONE_LOG_ROOT = LOG_ROOT / "phone-logs"
+STATE_DIR = LOG_ROOT  # 控制台本地状态目录（与 phone-logs 同级）
+PHONE_LOG_ROOT = STATE_DIR / "phone-logs"
+TOUCH_LOGS_DIR = STATE_DIR / "touch-logs"
 LOG_ROOT.mkdir(parents=True, exist_ok=True)
 PHONE_LOG_ROOT.mkdir(parents=True, exist_ok=True)
+TOUCH_LOGS_DIR.mkdir(parents=True, exist_ok=True)
 
 DEFAULT_JAVA_HOME = os.environ.get("JAVA_HOME") or r"E:\toolchains\jdk21"
 DEFAULT_ANDROID_HOME = os.environ.get("ANDROID_HOME") or r"E:\toolchains\android-sdk"
@@ -264,6 +267,94 @@ def parse_phone_log(path: Path) -> dict:
     m_code = re.search(r"```[^\n]*\n(.*?)```", cleaned, re.S)
     text = m_code.group(1).strip() if m_code else cleaned
     return {"name": path.name, "meta": meta, "images": images, "text": text}
+
+
+_ANNOTATOR_PROC: subprocess.Popen | None = None
+
+
+def _annotator_port() -> int:
+    try:
+        cfg = Path(DEFAULT_ENGINE_DIR) / "config" / "deploy.yaml"
+        if cfg.is_file():
+            m = re.search(r"WebuiPort:\s*(\d+)", cfg.read_text(encoding="utf-8", errors="replace"))
+            if m:
+                return int(m.group(1))
+    except Exception:
+        pass
+    return 22288
+
+
+def _port_open(host: str, port: int, timeout: float = 0.5) -> bool:
+    try:
+        with socket.create_connection((host, port), timeout=timeout):
+            return True
+    except OSError:
+        return False
+
+
+def _start_annotator_server() -> tuple[bool, str]:
+    global _ANNOTATOR_PROC
+    port = _annotator_port()
+    if _port_open("127.0.0.1", port):
+        return True, "already running"
+    engine_dir = Path(DEFAULT_ENGINE_DIR)
+    py_exe = engine_dir / "toolkit" / "python.exe"
+    server_py = engine_dir / "server.py"
+    if not py_exe.is_file() or not server_py.is_file():
+        return False, f"未找到 OAS 服务文件：{py_exe} / {server_py}"
+    try:
+        flags = subprocess.CREATE_NO_WINDOW if os.name == "nt" else 0
+        _ANNOTATOR_PROC = subprocess.Popen(
+            [str(py_exe), str(server_py)],
+            cwd=str(engine_dir),
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL,
+            creationflags=flags,
+        )
+    except Exception as exc:
+        return False, str(exc)
+    deadline = time.time() + 25.0
+    while time.time() < deadline:
+        if _port_open("127.0.0.1", port, timeout=0.4):
+            return True, "started"
+        if _ANNOTATOR_PROC.poll() is not None:
+            return False, f"OAS 标注服务进程已退出 (code={_ANNOTATOR_PROC.returncode})"
+        time.sleep(0.5)
+    return False, f"等待端口 {port} 就绪超时"
+
+
+def list_touch_logs() -> list[dict]:
+    """扫描本地触控日志缓存，按 mtime 倒序返回摘要列表。"""
+    items: list[dict] = []
+    if not TOUCH_LOGS_DIR.is_dir():
+        return items
+    for p in TOUCH_LOGS_DIR.glob("OASA-touch-*.json"):
+        try:
+            st = p.stat()
+            data = json.loads(p.read_text(encoding="utf-8", errors="replace"))
+        except Exception:
+            continue
+        summary = data.get("summary") if isinstance(data.get("summary"), dict) else {}
+        items.append({
+            "name": p.name,
+            "task": str(data.get("task") or ""),
+            "taskTitle": str(data.get("taskTitle") or data.get("task") or p.name),
+            "preset": str(data.get("preset") or ""),
+            "status": str(data.get("status") or ""),
+            "startedAt": str(data.get("startedAt") or ""),
+            "durationMs": int(data.get("durationMs") or 0),
+            "total": int(summary.get("total") or 0),
+            "click": int(summary.get("click") or 0),
+            "swipe": int(summary.get("swipe") or 0),
+            "drag": int(summary.get("drag") or 0),
+            "pathCount": int(summary.get("path") or 0),
+            "longClick": int(summary.get("longClick") or 0),
+            "path": str(p.resolve()),
+            "size": st.st_size,
+            "mtime": st.st_mtime,
+        })
+    items.sort(key=lambda x: x["mtime"], reverse=True)
+    return items[:60]
 
 
 class BuildManager:
@@ -702,7 +793,11 @@ HTML_PAGE = r"""<!doctype html>
   .log-sep{width:1px;height:18px;background:var(--border-2)}
   .log-count{margin-left:auto;font-size:12px;color:var(--dim);font-variant-numeric:tabular-nums}
   pre.log{margin:0;flex:1;height:0;min-height:0;overflow:auto;padding:14px 16px;background:var(--log-bg);color:var(--log-text);font-family:Consolas,'Cascadia Mono',Menlo,monospace;font-size:13px;line-height:1.65;white-space:pre-wrap;word-break:break-word;scrollbar-color:#334155 transparent}
-  .phone-log-pre{height:calc(100vh - 340px);min-height:360px;flex:none}
+  pre.log.phone-log-pre{height:calc(100vh - 340px);min-height:420px;flex:none}
+  .annotator-bar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+  .annotator-shell{border:1px solid var(--border);border-radius:10px;overflow:hidden;background:var(--surface-2);height:calc(100vh - 190px);min-height:620px;position:relative}
+  .annotator-frame{width:100%;height:100%;border:0;display:block;background:#0b1120}
+  .annotator-empty{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:24px;text-align:center;color:var(--muted)}
   .ln-err{color:#f87171}
   .ln-ok{color:#4ade80;font-weight:600}
   .ln-task{color:#38bdf8}
@@ -756,6 +851,53 @@ HTML_PAGE = r"""<!doctype html>
   .thumb .ico{position:absolute;right:4px;bottom:4px;width:13px;height:13px;color:#fff;filter:drop-shadow(0 1px 2px #000)}
   .thumb-empty{font-size:11px;color:var(--dim);padding:4px 0}
 
+  /* ---------- 触控热力 / 防封排查 ---------- */
+  .touch-grid{display:grid;grid-template-columns:minmax(240px,300px) minmax(0,1fr);gap:14px;align-items:start}
+  .touch-side{display:flex;flex-direction:column;min-width:0}
+  .touch-toolrow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:9px}
+  .touch-toolrow .btn{flex:1}
+  .touch-toolrow select{flex:1;width:100%;min-width:0}
+  .touch-list{max-height:calc(100vh - 300px);min-height:280px;overflow:auto;display:flex;flex-direction:column;gap:6px;padding-right:2px}
+  .touch-list .log-item{padding:8px 10px}
+  .touch-list .li-foot{margin-top:4px}
+  .touch-status{margin-top:8px;flex:none}
+  .touch-wrap{display:flex;flex-direction:column;gap:12px;min-width:0}
+  .touch-layers{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;margin-bottom:8px;padding:7px 10px;background:var(--surface-2);border:1px solid var(--border);border-radius:9px}
+  .touch-layers .chk{font-size:12.5px;margin:0;color:var(--muted);white-space:nowrap}
+  .touch-layers .chk input{width:15px;height:15px;margin:0}
+  .touch-layers .chk input:checked::after{left:4.5px;top:1.5px;width:4px;height:7px}
+  .touch-canvas-shell{position:relative;width:100%;max-width:min(100%,max(460px,calc((100vh - 340px) * 16 / 9)),1040px);margin:0 auto;aspect-ratio:16/9;background:#0b1018;border:1px solid var(--border-2);border-radius:10px;overflow:hidden}
+  .touch-canvas-shell canvas{display:block;width:100%;height:100%}
+  .touch-tip{position:absolute;z-index:5;display:none;pointer-events:none;max-width:220px;padding:7px 9px;border-radius:8px;background:rgba(12,18,28,.93);border:1px solid rgba(148,163,184,.35);color:#e2e8f0;font-size:11.5px;line-height:1.55;box-shadow:0 8px 22px rgba(0,0,0,.4)}
+  .touch-tip b{color:#38bdf8}
+  .timeline{margin-top:10px;display:flex;flex-direction:column;gap:8px}
+  .tl-controls{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+  .tl-controls select{width:auto;min-width:74px;padding:6px 9px;font-size:12.5px}
+  .tl-controls .log-count{margin-left:auto}
+  input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:6px;margin:0;border-radius:999px;background:var(--surface-2);border:1px solid var(--border);outline:none;cursor:pointer}
+  input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:15px;height:15px;border-radius:50%;background:var(--accent);border:2px solid var(--card);box-shadow:0 0 0 1px var(--accent)}
+  input[type=range]::-moz-range-thumb{width:13px;height:13px;border-radius:50%;background:var(--accent);border:2px solid var(--card)}
+  .fr-chip{display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:600;padding:3px 8px;border-radius:6px;background:var(--surface-2);border:1px solid var(--border);color:var(--muted);white-space:nowrap}
+  .fr-chip.mono{font-family:Consolas,'Cascadia Mono',Menlo,monospace}
+  .fr-click{color:#38bdf8}.fr-long_click{color:#a78bfa}.fr-swipe{color:#4ade80}.fr-drag{color:#fb923c}.fr-path{color:#22d3ee}
+  .framebar{display:flex;align-items:center;gap:6px;flex-wrap:wrap;min-height:28px;padding:5px 8px;background:var(--surface-2);border:1px solid var(--border);border-radius:8px}
+  .diag-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:9px}
+  .metric{padding:9px 11px;background:var(--surface-2);border:1px solid var(--border);border-radius:9px;min-width:0}
+  .metric.warn{border-color:rgba(245,158,11,.45);background:rgba(245,158,11,.09)}
+  .m-lbl{font-size:11.5px;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .m-val{font-size:18px;font-weight:750;color:var(--text);margin-top:2px}
+  .m-sub{font-size:11px;color:var(--warn);margin-top:2px}
+  .diag-sub{margin-top:15px}
+  .diag-sub h3{margin:0 0 8px;font-size:12.5px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+  .dead-row{display:flex;align-items:center;gap:10px;width:100%;flex-wrap:wrap;text-align:left;border:1px solid var(--border);border-radius:8px;background:var(--surface-2);color:var(--text);padding:7px 10px;margin-bottom:6px;cursor:pointer;font-size:12.5px;transition:.15s}
+  .dead-row:hover{border-color:rgba(239,68,68,.55);background:rgba(239,68,68,.07)}
+  .dead-row.active{border-color:var(--err);background:rgba(239,68,68,.13)}
+  .dead-row .hint{margin-left:auto}
+  .diag-table{min-width:520px;font-size:12.5px}
+  .diag-table th{padding:7px 9px}
+  .diag-table td{padding:8px 9px}
+  .diag-table tr.dead-hit td:first-child{color:var(--err);font-weight:700}
+
   /* ---------- Toast / Modal / Lightbox ---------- */
   .toast-wrap{position:fixed;top:78px;right:18px;z-index:200;display:flex;flex-direction:column;gap:9px;width:min(350px,calc(100vw - 32px));pointer-events:none}
   .toast{pointer-events:auto;display:flex;align-items:flex-start;gap:9px;padding:11px 13px;border-radius:10px;background:var(--surface);border:1px solid var(--border-2);border-left:3px solid var(--accent);box-shadow:0 14px 34px rgba(0,0,0,.45);font-size:13px;line-height:1.5;animation:toastIn .22s ease}
@@ -790,6 +932,8 @@ HTML_PAGE = r"""<!doctype html>
     .phone-grid{grid-template-columns:1fr}
     .phone-list{max-height:280px;min-height:140px}
     .phone-log-pre{height:380px}
+    .touch-grid{grid-template-columns:1fr}
+    .touch-list{max-height:260px;min-height:140px}
     .tabs{order:3;width:100%;justify-content:flex-start}
     .top-actions{margin-left:0}
   }
@@ -836,6 +980,7 @@ HTML_PAGE = r"""<!doctype html>
   <symbol id="i-spinner" viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 9 9"/></symbol>
   <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2.5M12 19.5V22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M2 12h2.5M19.5 12H22M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/></symbol>
   <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20.5 14.5A8.5 8.5 0 1 1 9.5 3.5a6.8 6.8 0 0 0 11 11z"/></symbol>
+  <symbol id="i-touch" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.5v4M12 17.5v4M2.5 12h4M17.5 12h4"/></symbol>
 </svg>
 
 <header class="topbar">
@@ -853,6 +998,8 @@ HTML_PAGE = r"""<!doctype html>
     <button class="tab-btn active" data-tab="build"><svg class="ico"><use href="#i-terminal"/></svg>构建台</button>
     <button class="tab-btn" data-tab="artifacts"><svg class="ico"><use href="#i-package"/></svg>产物与历史<span class="tab-badge" id="badgeArtifacts">0</span></button>
     <button class="tab-btn" data-tab="phone"><svg class="ico"><use href="#i-phone"/></svg>手机日志<span class="tab-badge" id="badgePhone">0</span></button>
+    <button class="tab-btn" data-tab="touch"><svg class="ico"><use href="#i-touch"/></svg>触控热力<span class="tab-badge" id="badgeTouch">0</span></button>
+    <button class="tab-btn" data-tab="annotator"><svg class="ico"><use href="#i-package"/></svg>素材标注</button>
   </nav>
 
   <div class="top-actions">
@@ -968,11 +1115,98 @@ HTML_PAGE = r"""<!doctype html>
         <div style="min-width:0">
           <div id="phoneLogMeta" class="hint" style="margin-bottom:4px">点击左侧日志查看详情与现场截图</div>
           <div id="phoneLogImgs" class="img-grid"></div>
-          <div style="display:flex;justify-content:flex-end;gap:8px;margin:6px 0">
+          <div style="display:flex;justify-content:flex-end;gap:8px;margin:6px 0;flex-wrap:wrap">
             <a class="btn btn-sm btn-ghost" id="btnDownloadPhone" href="#" style="display:none"><svg class="ico"><use href="#i-download"/></svg>下载原文件</a>
             <button class="btn btn-sm btn-ghost" id="btnCopyPhone" disabled><svg class="ico"><use href="#i-copy"/></svg>复制报错文本</button>
           </div>
           <pre class="log phone-log-pre" id="phoneLogText"><span class="log-empty">暂未选择手机日志…</span></pre>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 触控热力 ============ -->
+  <section class="tab-panel" data-tab="touch">
+    <div class="touch-grid">
+      <div class="card touch-side">
+        <div class="card-hd"><h2 class="card-title"><svg class="ico"><use href="#i-touch"/></svg>触控日志</h2><span class="card-sub" id="touchCount">0 份</span></div>
+        <div class="touch-toolrow">
+          <button class="btn btn-sm btn-primary" id="btnTouchSync"><svg class="ico"><use href="#i-refresh"/></svg>同步触控日志</button>
+          <label class="chk" style="margin:0"><input type="checkbox" id="touchFollow" />实时跟随(2s)</label>
+        </div>
+        <div class="touch-toolrow"><select id="touchTaskFilter" title="按任务筛选"><option value="">全部任务</option></select></div>
+        <div class="hint" style="margin-bottom:7px"><span id="touchListCount">0/0</span> 份 · 点击加载分析</div>
+        <div class="touch-list" id="touchList"><div class="empty-row">加载中…</div></div>
+        <div class="sync-status touch-status" id="touchSyncStatus">尚未同步</div>
+      </div>
+
+      <div class="touch-wrap">
+        <div class="card">
+          <div class="card-hd"><h2 class="card-title"><svg class="ico"><use href="#i-touch"/></svg>1280×720 触控画布</h2><span class="card-sub" id="touchMeta">未选择日志</span></div>
+          <div class="touch-layers">
+            <label class="chk"><input type="checkbox" id="layerHeat" checked />热力图</label>
+            <label class="chk"><input type="checkbox" id="layerPoints" checked />精确落点</label>
+            <label class="chk"><input type="checkbox" id="layerTrails" checked />滑动轨迹</label>
+            <label class="chk"><input type="checkbox" id="layerDead" checked />死点预警</label>
+            <label class="chk"><input type="checkbox" id="layerGrid" checked />参考网格</label>
+          </div>
+          <div class="touch-canvas-shell" id="touchCanvasShell">
+            <canvas id="touchCanvas" width="1280" height="720"></canvas>
+            <div class="touch-tip" id="touchTip"></div>
+          </div>
+          <div class="timeline">
+            <div class="tl-controls">
+              <button class="btn btn-sm btn-primary" id="tlPlay"><svg class="ico"><use href="#i-play"/></svg><span>播放</span></button>
+              <button class="btn btn-sm btn-ghost" id="tlPrev">上一步</button>
+              <button class="btn btn-sm btn-ghost" id="tlNext">下一步</button>
+              <button class="btn btn-sm btn-ghost" id="tlAll">显示全部</button>
+              <select id="tlSpeed" title="播放倍速"><option value="1">1x</option><option value="2">2x</option><option value="5">5x</option><option value="10">10x</option><option value="20">20x</option></select>
+              <span class="log-count" id="tlIndex">0 / 0</span>
+            </div>
+            <input type="range" id="tlRange" min="0" max="0" value="0" />
+            <div class="framebar" id="tlFrame"><span class="hint">暂无操作事件</span></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-hd"><h2 class="card-title"><svg class="ico"><use href="#i-alert"/></svg>防封策略排查</h2><span class="card-sub">点击死点警告可在画布上高亮定位</span></div>
+          <div class="diag-grid" id="diagMetrics"></div>
+          <div class="diag-sub">
+            <h3>死点聚集警告（≥3 次同点且 σx/σy &lt; 3px）</h3>
+            <div id="deadList"><div class="thumb-empty">未加载日志</div></div>
+          </div>
+          <div class="diag-sub">
+            <h3>按控件名 (control) 分布</h3>
+            <div class="table-scroll"><table class="data-table diag-table">
+              <thead><tr><th>控件</th><th>次数</th><th>均值 (μx, μy)</th><th>标准差 (σx, σy)</th><th>平均间隔</th></tr></thead>
+              <tbody id="diagControlBody"><tr><td colspan="5" class="empty-row">未加载日志</td></tr></tbody>
+            </table></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 素材标注 ============ -->
+  <section class="tab-panel" data-tab="annotator">
+    <div class="card">
+      <div class="annotator-bar">
+        <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+          <h2 class="card-title"><svg class="ico"><use href="#i-package"/></svg>OAS 素材标注工具</h2>
+          <span class="badge b-idle" id="annotatorBadge">检测中…</span>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+          <button class="btn btn-sm btn-primary" id="btnAnnotatorStart"><svg class="ico"><use href="#i-play"/></svg>启动标注服务</button>
+          <button class="btn btn-sm btn-ghost" id="btnAnnotatorReload"><svg class="ico"><use href="#i-refresh"/></svg>刷新画布</button>
+          <a class="btn btn-sm btn-ghost" id="btnAnnotatorOpen" href="http://127.0.0.1:22288/tool/annotator" target="_blank" rel="noopener">新窗口打开</a>
+        </div>
+      </div>
+      <div class="annotator-shell">
+        <iframe class="annotator-frame" id="annotatorFrame" style="display:none" title="OAS Web 标注工具"></iframe>
+        <div class="annotator-empty" id="annotatorEmpty">
+          <div style="font-size:15px;font-weight:650;color:var(--text)">OAS 标注服务未启动</div>
+          <div class="hint">点击下方按钮启动本地 OAS 标注服务（端口 22288），启动后将自动在此页内嵌打开。</div>
+          <button class="btn btn-primary" id="btnAnnotatorStartBig"><svg class="ico"><use href="#i-play"/></svg>一键启动 OAS 标注服务</button>
         </div>
       </div>
     </div>
@@ -1105,10 +1339,12 @@ function applyPrefs(){
 
 /* ---------- Tab ---------- */
 function switchTab(name){
+  if(name!=='touch') stopTouchFollow();
   document.querySelectorAll('.tab-panel').forEach(function(p){ p.classList.toggle('active', p.dataset.tab===name); });
   document.querySelectorAll('.tab-btn').forEach(function(b){ b.classList.toggle('active', b.dataset.tab===name); });
   prefs.tab = name;
   try{ localStorage.setItem(LS_KEY, JSON.stringify(prefs)); }catch(e){}
+  if(name==='annotator') checkAnnotatorStatus(false);
   window.scrollTo({top:0,behavior:'smooth'});
 }
 
@@ -1223,9 +1459,13 @@ async function refreshMeta(btn){
     renderArtifacts(d.artifacts||[]);
     renderHistory((state.meta && state.meta.history) || lastHistory);
     state.phoneLogs = d.phoneLogs||[];
+    touchState.logs = d.touchLogs||[];
     $('badgeArtifacts').textContent = (d.artifacts||[]).length;
     $('badgePhone').textContent = state.phoneLogs.length;
+    $('badgeTouch').textContent = touchState.logs.length;
     renderPhoneList();
+    renderTouchTaskFilter();
+    renderTouchList();
     savePrefs();
   }catch(e){ toast('error','刷新状态失败：'+e.message); }
   finally{ setLoading(btn, false); }
@@ -1432,12 +1672,511 @@ async function openPhoneLog(name){
     dl.style.display = '';
   }catch(e){ toast('error','读取日志失败：'+e.message); }
 }
+var annotatorLoadedUrl = '';
+async function checkAnnotatorStatus(forceReload){
+  var badge = $('annotatorBadge'), frame = $('annotatorFrame'), empty = $('annotatorEmpty');
+  if(!badge || !frame || !empty) return;
+  try{
+    var r = await fetch('/api/annotator/status');
+    var d = await r.json();
+    if(d.url) $('btnAnnotatorOpen').href = d.url;
+    if(d.running){
+      badge.className = 'badge b-success';
+      badge.textContent = '运行中 :'+(d.port||22288);
+      empty.style.display = 'none';
+      frame.style.display = 'block';
+      if(forceReload || !annotatorLoadedUrl){
+        annotatorLoadedUrl = d.url;
+        frame.src = d.url;
+      }
+    }else{
+      badge.className = 'badge b-idle';
+      badge.textContent = '未启动 :'+(d.port||22288);
+      frame.style.display = 'none';
+      empty.style.display = 'flex';
+      annotatorLoadedUrl = '';
+    }
+  }catch(e){
+    badge.className = 'badge b-failed';
+    badge.textContent = '检测失败';
+  }
+}
+async function startAnnotatorService(btn){
+  setLoading(btn, true, '启动中…');
+  try{
+    var r = await fetch('/api/annotator/start', {method:'POST', headers:{'Content-Type':'application/json'}, body:'{}'});
+    var d = await r.json();
+    if(d.ok && d.running){
+      toast('success', 'OAS 标注服务已就绪');
+      await checkAnnotatorStatus(true);
+    }else{
+      toast('error', d.error || '启动标注服务失败');
+    }
+  }catch(e){ toast('error', '启动失败：'+e.message); }
+  finally{ setLoading(btn, false); }
+}
 function openLightbox(idx){
   var src = state.currentImages[idx]; if(!src) return;
   $('lightboxImg').src = src;
   $('lightbox').classList.add('show');
 }
 function closeLightbox(){ $('lightbox').classList.remove('show'); $('lightboxImg').src=''; }
+
+/* ---------- 触控热力 / 防封排查 ---------- */
+var TOUCH_TYPES = {click:'点击', long_click:'长按', swipe:'滑动', drag:'拖拽', path:'路径'};
+var touchState = {
+  logs:[], filter:'', current:null, data:null, events:[],
+  idx:0, showAll:true, playing:false, speed:1, timer:null,
+  followTimer:null, followSeq:0, hitPoints:[], clusters:[], highlight:-1
+};
+
+function touchStatusBadge(st){
+  var k = String(st||'idle').toLowerCase();
+  var label = ({running:'运行中',finished:'已完成',failed:'失败',cancelled:'已取消'})[k] || k || '未知';
+  return '<span class="badge b-'+esc(k)+'">'+esc(label)+'</span>';
+}
+function fmtDurMs(ms){
+  ms = Number(ms)||0;
+  if(ms < 1000) return Math.round(ms)+'ms';
+  if(ms < 60000) return (ms/1000).toFixed(1)+'s';
+  return Math.floor(ms/60000)+'m'+Math.round((ms%60000)/1000)+'s';
+}
+function fmtClock(ms){
+  ms = Math.max(0, Number(ms)||0);
+  var m = Math.floor(ms/60000), s = Math.floor((ms%60000)/1000), milli = Math.floor(ms%1000);
+  return (m<10?'0':'')+m+':'+(s<10?'0':'')+s+'.'+(milli<10?'00':milli<100?'0':'')+milli;
+}
+function stddev(vals){
+  if(!vals.length) return 0;
+  var m = vals.reduce(function(a,b){return a+b;},0)/vals.length;
+  return Math.sqrt(vals.reduce(function(a,b){return a+(b-m)*(b-m);},0)/vals.length);
+}
+function clickPoint(ev){
+  if(!ev || (ev.type!=='click' && ev.type!=='long_click')) return null;
+  var x = Number(ev.x), y = Number(ev.y);
+  return (isFinite(x) && isFinite(y)) ? {x:x, y:y, control:ev.control||''} : null;
+}
+function dtAt(i){
+  var evs = touchState.events;
+  if(i<=0 || i>=evs.length) return 0;
+  return Math.max(0, (Number(evs[i].t)||0)-(Number(evs[i-1].t)||0));
+}
+
+function renderTouchTaskFilter(){
+  var sel = $('touchTaskFilter');
+  if(!sel) return;
+  var prev = sel.value, map = {};
+  touchState.logs.forEach(function(l){ var t = l.task||'unknown'; if(!map[t]) map[t] = l.taskTitle||t; });
+  var keys = Object.keys(map).sort();
+  sel.innerHTML = '<option value="">全部任务</option>' + keys.map(function(t){
+    return '<option value="'+esc(t)+'">'+esc(map[t])+'</option>';
+  }).join('');
+  sel.value = keys.indexOf(prev)>=0 ? prev : '';
+  if(touchState.filter && keys.indexOf(touchState.filter)<0) touchState.filter = '';
+}
+function renderTouchList(){
+  var list = touchState.logs.filter(function(l){ return !touchState.filter || (l.task||'')===touchState.filter; });
+  $('touchListCount').textContent = list.length+'/'+touchState.logs.length;
+  $('touchCount').textContent = touchState.logs.length+' 份';
+  $('touchList').innerHTML = list.map(function(l){
+    var active = touchState.current && touchState.current.name===l.name;
+    return '<button class="log-item'+(active?' active':'')+'" data-name="'+esc(l.name)+'">'
+      + '<span class="li-title">'+esc(l.taskTitle||l.name)+'</span>'
+      + '<span class="li-foot"><span>'+touchStatusBadge(l.status)+'</span><span>'+esc(l.startedAt)+'</span></span>'
+      + '<span class="li-foot"><span>操作 '+l.total+' · 点 '+l.click+' · 滑 '+l.swipe+(l.pathCount?' · 路径 '+l.pathCount:'')+'</span><span>'+fmtDurMs(l.durationMs)+'</span></span>'
+      + '</button>';
+  }).join('') || '<div class="empty-row">暂无触控日志，点击「同步触控日志」拉取</div>';
+}
+
+function computeDeadClusters(events){
+  var cells = {};
+  events.forEach(function(ev){
+    var p = clickPoint(ev); if(!p) return;
+    var key = Math.floor(p.x/10)+':'+Math.floor(p.y/10);
+    if(!cells[key]) cells[key] = [];
+    cells[key].push(p);
+  });
+  var out = [];
+  Object.keys(cells).forEach(function(key){
+    var arr = cells[key];
+    if(arr.length < 3) return;
+    var mx = arr.reduce(function(a,p){return a+p.x;},0)/arr.length;
+    var my = arr.reduce(function(a,p){return a+p.y;},0)/arr.length;
+    var sx = stddev(arr.map(function(p){return p.x;}));
+    var sy = stddev(arr.map(function(p){return p.y;}));
+    if(sx >= 3 || sy >= 3) return;
+    var counts = {};
+    arr.forEach(function(p){ var c = p.control||'(未标注)'; counts[c] = (counts[c]||0)+1; });
+    var top = Object.keys(counts).sort(function(a,b){return counts[b]-counts[a];})[0];
+    out.push({x:mx, y:my, count:arr.length, sx:sx, sy:sy, control:top||''});
+  });
+  out.sort(function(a,b){return b.count-a.count;});
+  return out;
+}
+
+function renderDiagnostics(){
+  var evs = touchState.events;
+  var clicks = evs.filter(function(e){return e.type==='click'||e.type==='long_click';}).length;
+  var moves = evs.filter(function(e){return ['swipe','drag','path'].indexOf(e.type)>=0;}).length;
+  var dts = [];
+  for(var i=1;i<evs.length;i++){
+    var d = dtAt(i); if(d>=0) dts.push(d);
+  }
+  var minDt = dts.length ? Math.min.apply(null,dts) : 0;
+  var avgDt = dts.length ? dts.reduce(function(a,b){return a+b;},0)/dts.length : 0;
+  var sDt = stddev(dts);
+  var rapid = dts.filter(function(d){return d<150;}).length;
+  var mechanical = clicks>=10 && dts.length>=10 && sDt<80;
+  function metric(label,val,sub,warn){
+    return '<div class="metric'+(warn?' warn':'')+'"><div class="m-lbl">'+esc(label)+'</div><div class="m-val num">'+esc(val)+'</div>'+(sub?'<div class="m-sub">'+esc(sub)+'</div>':'')+'</div>';
+  }
+  $('diagMetrics').innerHTML = [
+    metric('总操作数', evs.length),
+    metric('点击 / 滑动', clicks+' / '+moves),
+    metric('最小间隔 min Δt', minDt?Math.round(minDt)+'ms':'—'),
+    metric('平均间隔 avg Δt', avgDt?Math.round(avgDt)+'ms':'—'),
+    metric('间隔标准差 σ(Δt)', Math.round(sDt)+'ms', mechanical?'间隔偏机械：节奏过于均匀':'', mechanical),
+    metric('超频连点 (<150ms)', rapid+' 次', rapid?'建议增加随机延时':'', rapid>0)
+  ].join('');
+
+  var clusters = touchState.clusters;
+  $('deadList').innerHTML = clusters.length ? clusters.map(function(c,i){
+    return '<button class="dead-row'+(touchState.highlight===i?' active':'')+'" data-i="'+i+'">'
+      + '<span class="badge b-failed">死点</span>'
+      + '<span class="mono">('+Math.round(c.x)+','+Math.round(c.y)+')</span>'
+      + '<span>命中 '+c.count+' 次 · σ('+c.sx.toFixed(1)+','+c.sy.toFixed(1)+')</span>'
+      + '<span class="hint">主要控件：'+esc(c.control||'—')+'</span></button>';
+  }).join('') : '<div class="thumb-empty">未发现疑似固定死点（≥3 次同点且 σx/σy &lt; 3px）</div>';
+
+  var groups = {};
+  evs.forEach(function(ev){
+    var c = ev.control||'(未标注)';
+    if(!groups[c]) groups[c] = [];
+    groups[c].push(ev);
+  });
+  var names = Object.keys(groups).sort(function(a,b){return groups[b].length-groups[a].length;});
+  $('diagControlBody').innerHTML = names.length ? names.map(function(c){
+    var arr = groups[c], pts = arr.map(clickPoint).filter(Boolean);
+    var mx = pts.length?pts.reduce(function(a,p){return a+p.x;},0)/pts.length:0;
+    var my = pts.length?pts.reduce(function(a,p){return a+p.y;},0)/pts.length:0;
+    var sx = pts.length>1?stddev(pts.map(function(p){return p.x;})):0;
+    var sy = pts.length>1?stddev(pts.map(function(p){return p.y;})):0;
+    var d2 = [];
+    for(var i=1;i<arr.length;i++){
+      var d=(Number(arr[i].t)||0)-(Number(arr[i-1].t)||0); if(d>=0) d2.push(d);
+    }
+    var avg = d2.length?d2.reduce(function(a,b){return a+b;},0)/d2.length:0;
+    return '<tr'+(sx<3&&sy<3&&pts.length>=3?' class="dead-hit"':'')+'>'
+      + '<td>'+esc(c)+'</td><td class="num">'+arr.length+'</td>'
+      + '<td class="num">'+(pts.length?'('+mx.toFixed(1)+', '+my.toFixed(1)+')':'—')+'</td>'
+      + '<td class="num">'+(pts.length>1?'('+sx.toFixed(1)+', '+sy.toFixed(1)+')':'—')+'</td>'
+      + '<td class="num">'+(d2.length?Math.round(avg)+'ms':'—')+'</td></tr>';
+  }).join('') : '<tr><td colspan="5" class="empty-row">暂无控件数据</td></tr>';
+}
+
+function visibleEvents(){
+  var evs = touchState.events;
+  if(touchState.showAll || !evs.length) return evs;
+  return evs.slice(0, Math.max(1, Math.min(touchState.idx+1, evs.length)));
+}
+function renderFrame(){
+  var evs = touchState.events, n = evs.length;
+  if(!n){ $('tlFrame').innerHTML='<span class="hint">暂无操作事件</span>'; return; }
+  var pos = touchState.showAll ? n-1 : Math.max(0,Math.min(touchState.idx,n-1));
+  var ev = evs[pos], dt = pos>0?dtAt(pos):0;
+  var type = TOUCH_TYPES[ev.type] || ev.type || '未知';
+  var coord = '—';
+  if(ev.type==='click'||ev.type==='long_click'){
+    if(ev.x!=null && ev.y!=null) coord = '('+ev.x+','+ev.y+')';
+  }else if(ev.type==='swipe'||ev.type==='drag'){
+    if(ev.x1!=null) coord = '('+ev.x1+','+ev.y1+')→('+ev.x2+','+ev.y2+')';
+  }else if(ev.type==='path'){
+    coord = '路径 '+(Array.isArray(ev.points)?ev.points.length:0)+' 点';
+  }
+  $('tlFrame').innerHTML = ''
+    + '<span class="fr-chip">#'+(pos+1)+'/'+n+'</span>'
+    + '<span class="fr-chip">+'+fmtClock(ev.t)+'</span>'
+    + '<span class="fr-chip">Δt='+(pos>0?Math.round(dt)+'ms':'—')+'</span>'
+    + '<span class="fr-chip fr-'+esc(ev.type||'')+'">'+esc(type)+'</span>'
+    + '<span class="fr-chip mono">'+esc(coord)+'</span>'
+    + '<span class="fr-chip hint">控件：'+esc(ev.control||'—')+'</span>'
+    + (touchState.showAll?'<span class="fr-chip hint">显示全部</span>':'');
+}
+function renderTimeline(){
+  var n = touchState.events.length, rng = $('tlRange');
+  rng.max = Math.max(0, n-1);
+  rng.value = touchState.showAll ? Math.max(0,n-1) : Math.min(touchState.idx, Math.max(0,n-1));
+  $('tlIndex').textContent = (touchState.showAll?n:Math.min(touchState.idx+1,n))+' / '+n;
+  $('tlPlay').innerHTML = icon(touchState.playing?'stop':'play')+'<span>'+(touchState.playing?'暂停':'播放')+'</span>';
+  renderFrame();
+}
+function pauseTouch(){
+  if(touchState.timer){ clearTimeout(touchState.timer); touchState.timer=null; }
+  touchState.playing = false;
+}
+function playTouch(){
+  var evs = touchState.events;
+  if(!evs.length){ toast('info','当前日志没有操作事件'); return; }
+  if(touchState.idx >= evs.length-1) touchState.idx = 0;
+  touchState.showAll = false;
+  touchState.playing = true;
+  renderTimeline(); drawTouch();
+  scheduleTouch();
+}
+function scheduleTouch(){
+  if(!touchState.playing) return;
+  var evs = touchState.events, cur = evs[touchState.idx], next = evs[touchState.idx+1];
+  if(!next){ pauseTouch(); renderTimeline(); drawTouch(); return; }
+  var dt = Math.max(0,(Number(next.t)||0)-(Number(cur.t)||0));
+  var delay = Math.max(12, Math.min(4000, dt/touchState.speed));
+  touchState.timer = setTimeout(function(){
+    touchState.idx++;
+    renderTimeline(); drawTouch(); scheduleTouch();
+  }, delay);
+}
+function stepTouch(d){
+  pauseTouch();
+  var n = touchState.events.length; if(!n) return;
+  if(touchState.showAll) touchState.idx = d>0 ? -1 : n-1;
+  touchState.idx = Math.max(0, Math.min(n-1, touchState.idx+d));
+  touchState.showAll = false;
+  renderTimeline(); drawTouch();
+}
+function showAllTouch(){
+  pauseTouch();
+  touchState.showAll = true;
+  touchState.idx = touchState.events.length ? touchState.events.length-1 : 0;
+  renderTimeline(); drawTouch();
+}
+
+function drawArrow(ctx,x1,y1,x2,y2,size){
+  var a = Math.atan2(y2-y1,x2-x1);
+  ctx.beginPath();
+  ctx.moveTo(x2,y2); ctx.lineTo(x2-size*Math.cos(a-0.5),y2-size*Math.sin(a-0.5));
+  ctx.moveTo(x2,y2); ctx.lineTo(x2-size*Math.cos(a+0.5),y2-size*Math.sin(a+0.5));
+  ctx.stroke();
+}
+function drawTouch(){
+  var cv = $('touchCanvas'); if(!cv) return;
+  var ctx = cv.getContext('2d'), W = cv.width, H = cv.height;
+  var light = document.documentElement.getAttribute('data-theme')==='light';
+  ctx.setTransform(1,0,0,1,0,0);
+  ctx.clearRect(0,0,W,H);
+  ctx.fillStyle = light ? '#f8fafc' : '#0b1018';
+  ctx.fillRect(0,0,W,H);
+  touchState.hitPoints = [];
+
+  var showGrid = $('layerGrid').checked, showHeat = $('layerHeat').checked;
+  var showPts = $('layerPoints').checked, showTrails = $('layerTrails').checked;
+  var showDead = $('layerDead').checked;
+  var evs = visibleEvents();
+
+  if(showGrid){
+    ctx.save();
+    ctx.strokeStyle = light?'rgba(15,23,42,.09)':'rgba(148,163,184,.10)';
+    ctx.fillStyle = light?'rgba(15,23,42,.50)':'rgba(148,163,184,.60)';
+    ctx.lineWidth = 1; ctx.font = '11px Consolas,monospace';
+    for(var x=0;x<=W;x+=100){
+      ctx.beginPath(); ctx.moveTo(x+.5,0); ctx.lineTo(x+.5,H); ctx.stroke();
+      if(x<W) ctx.fillText(String(x), x+4, 14);
+    }
+    for(var y=0;y<=H;y+=100){
+      ctx.beginPath(); ctx.moveTo(0,y+.5); ctx.lineTo(W,y+.5); ctx.stroke();
+      if(y<H) ctx.fillText(String(y), 4, y+14);
+    }
+    ctx.restore();
+  }
+
+  if(showHeat){
+    var density = {}, cell = 20, R = 70;
+    evs.forEach(function(ev){
+      var p = clickPoint(ev); if(!p) return;
+      for(var gx=Math.floor((p.x-R)/cell); gx<=Math.floor((p.x+R)/cell); gx++){
+        for(var gy=Math.floor((p.y-R)/cell); gy<=Math.floor((p.y+R)/cell); gy++){
+          var cx=(gx+.5)*cell, cy=(gy+.5)*cell;
+          var d2=(cx-p.x)*(cx-p.x)+(cy-p.y)*(cy-p.y);
+          if(d2>R*R) continue;
+          var k=gx+':'+gy;
+          density[k]=(density[k]||0)+Math.exp(-d2/1800);
+        }
+      }
+    });
+    var maxD=0;
+    Object.keys(density).forEach(function(k){ if(density[k]>maxD) maxD=density[k]; });
+    if(maxD>0){
+      ctx.save(); ctx.globalCompositeOperation = light ? 'source-over' : 'lighter';
+      Object.keys(density).forEach(function(k){
+        var v=density[k]/maxD; if(v<0.06) return;
+        var pp=k.split(':'), cx=(Number(pp[0])+.5)*cell, cy=(Number(pp[1])+.5)*cell;
+        var color = v<0.28 ? [56,189,248] : v<0.52 ? [34,211,238] : v<0.76 ? [250,204,21] : [239,68,68];
+        var rad=cell*3.2, g=ctx.createRadialGradient(cx,cy,0,cx,cy,rad);
+        g.addColorStop(0,'rgba('+color.join(',')+','+(0.42*v).toFixed(3)+')');
+        g.addColorStop(1,'rgba('+color.join(',')+',0)');
+        ctx.fillStyle=g; ctx.beginPath(); ctx.arc(cx,cy,rad,0,Math.PI*2); ctx.fill();
+      });
+      ctx.restore();
+    }
+  }
+
+  if(showTrails){
+    evs.forEach(function(ev){
+      var tp=ev.type;
+      if(tp==='swipe'||tp==='drag'){
+        var x1=Number(ev.x1),y1=Number(ev.y1),x2=Number(ev.x2),y2=Number(ev.y2);
+        if(![x1,y1,x2,y2].every(isFinite)) return;
+        var isDrag=tp==='drag';
+        ctx.save();
+        ctx.strokeStyle = isDrag?'rgba(251,146,60,.95)':'rgba(74,222,128,.95)';
+        ctx.lineWidth = isDrag?2.5:2;
+        ctx.beginPath(); ctx.moveTo(x1,y1);
+        if(isDrag){
+          var mx=(x1+x2)/2,my=(y1+y2)/2,dx=x2-x1,dy=y2-y1,len=Math.hypot(dx,dy)||1;
+          ctx.quadraticCurveTo(mx-dy/len*24,my+dx/len*24,x2,y2);
+        }else ctx.lineTo(x2,y2);
+        ctx.stroke();
+        if(isDrag){ ctx.beginPath(); ctx.arc(x1,y1,5,0,Math.PI*2); ctx.stroke(); }
+        drawArrow(ctx,x1,y1,x2,y2,isDrag?10:9);
+        ctx.restore();
+      }else if(tp==='path' && Array.isArray(ev.points) && ev.points.length>1){
+        ctx.save();
+        ctx.strokeStyle='rgba(34,211,238,.9)'; ctx.lineWidth=2; ctx.lineJoin='round';
+        ctx.beginPath();
+        ev.points.forEach(function(pt,i){
+          if(!Array.isArray(pt)||pt.length<2) return;
+          if(i===0) ctx.moveTo(Number(pt[0]),Number(pt[1])); else ctx.lineTo(Number(pt[0]),Number(pt[1]));
+        });
+        ctx.stroke(); ctx.restore();
+      }
+    });
+  }
+
+  if(showPts){
+    evs.forEach(function(ev,i){
+      var p=clickPoint(ev); if(!p) return;
+      var long=ev.type==='long_click';
+      ctx.save();
+      ctx.beginPath(); ctx.arc(p.x,p.y,long?5.5:4.5,0,Math.PI*2);
+      ctx.fillStyle=long?'#a78bfa':'#38bdf8'; ctx.fill();
+      ctx.lineWidth=1.4; ctx.strokeStyle='rgba(255,255,255,.9)'; ctx.stroke();
+      ctx.restore();
+      touchState.hitPoints.push({x:p.x,y:p.y,ev:ev,dt:dtAt(i)});
+    });
+  }
+
+  if(showDead){
+    touchState.clusters.forEach(function(c,i){
+      var active=touchState.highlight===i;
+      ctx.save();
+      ctx.strokeStyle=active?'#ef4444':'rgba(239,68,68,.8)';
+      ctx.lineWidth=active?3:2; ctx.setLineDash([6,5]);
+      ctx.beginPath(); ctx.arc(c.x,c.y,active?24:18,0,Math.PI*2); ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.fillStyle='#ef4444'; ctx.font='bold 12px Consolas,monospace';
+      ctx.fillText('×'+c.count,c.x+20,c.y-18);
+      ctx.restore();
+    });
+  }
+
+  if(!touchState.showAll && evs.length){
+    var cur=evs[Math.min(touchState.idx,evs.length-1)];
+    if(cur){
+      var pts=[], cp=clickPoint(cur);
+      if(cp) pts.push(cp);
+      if(cur.x1!=null) pts.push({x:Number(cur.x1),y:Number(cur.y1)},{x:Number(cur.x2),y:Number(cur.y2)});
+      if(Array.isArray(cur.points)) cur.points.forEach(function(pt){
+        if(Array.isArray(pt)&&pt.length>=2) pts.push({x:Number(pt[0]),y:Number(pt[1])});
+      });
+      var pulse=8+6*Math.sin(Date.now()/180);
+      ctx.save(); ctx.strokeStyle='rgba(245,158,11,.9)'; ctx.lineWidth=2;
+      pts.forEach(function(p){ ctx.beginPath(); ctx.arc(p.x,p.y,pulse,0,Math.PI*2); ctx.stroke(); });
+      ctx.restore();
+    }
+  }
+}
+function onTouchHover(e){
+  var cv=$('touchCanvas'), tip=$('touchTip');
+  if(!cv||!touchState.hitPoints.length){ tip.style.display='none'; return; }
+  var box=cv.getBoundingClientRect();
+  var x=(e.clientX-box.left)*(cv.width/box.width), y=(e.clientY-box.top)*(cv.height/box.height);
+  var best=null, bd=1e9;
+  touchState.hitPoints.forEach(function(p){
+    var d=Math.hypot(p.x-x,p.y-y); if(d<bd){ bd=d; best=p; }
+  });
+  if(!best||bd>14){ tip.style.display='none'; return; }
+  tip.innerHTML='<b>('+best.ev.x+','+best.ev.y+')</b> · '+esc(TOUCH_TYPES[best.ev.type]||best.ev.type)
+    +'<br>+'+fmtClock(best.ev.t)+' · Δt='+Math.round(best.dt)+'ms'
+    +'<br>控件：'+esc(best.ev.control||'—');
+  tip.style.display='block';
+  var shell=$('touchCanvasShell').getBoundingClientRect();
+  var left=e.clientX-shell.left+14, top=e.clientY-shell.top+12;
+  if(left>shell.width-200) left-=210;
+  if(top>shell.height-80) top-=90;
+  tip.style.left=left+'px'; tip.style.top=top+'px';
+}
+
+async function openTouchLog(name, keepView){
+  if(!name) return;
+  try{
+    var r = await fetch('/api/touch-logs/get?name='+encodeURIComponent(name));
+    if(!r.ok){ toast('error','触控日志不存在'); return; }
+    var d = await r.json();
+    if(!d.ok || !d.data){ toast('error','读取触控日志失败'); return; }
+    var same = touchState.current && touchState.current.name===name;
+    touchState.data = d.data;
+    touchState.events = Array.isArray(d.data.events) ? d.data.events.slice() : [];
+    touchState.events.sort(function(a,b){ return (Number(a.t)||0)-(Number(b.t)||0); });
+    if(!(keepView && same)){
+      touchState.idx = touchState.events.length ? touchState.events.length-1 : 0;
+      touchState.showAll = true;
+      pauseTouch();
+    }
+    touchState.current = {name:name, info:d.data};
+    touchState.clusters = computeDeadClusters(touchState.events);
+    touchState.highlight = -1;
+    document.querySelectorAll('#touchList .log-item').forEach(function(el){
+      el.classList.toggle('active', el.dataset.name===name);
+    });
+    $('touchMeta').textContent = (d.data.taskTitle||d.data.task||name)+' · '+touchState.events.length+' 操作 · '+fmtDurMs(d.data.durationMs);
+    renderTimeline(); renderDiagnostics(); drawTouch();
+  }catch(e){ toast('error','读取触控日志失败：'+e.message); }
+}
+async function syncTouchLogs(silent, btn){
+  var serial = $('serial').value;
+  if(!serial){ if(!silent) toast('error','请先选择一台 ADB 设备'); return; }
+  setLoading(btn, true, '同步中');
+  try{
+    var r = await fetch('/api/touch-logs/sync',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({serial:serial})});
+    var d = await r.json();
+    $('touchSyncStatus').textContent = (d.message||'同步完成')+' · '+new Date().toLocaleTimeString('zh-CN',{hour12:false});
+    $('touchSyncStatus').className = 'sync-status ok';
+    touchState.logs = d.items || touchState.logs;
+    renderTouchTaskFilter(); renderTouchList();
+    $('badgeTouch').textContent = touchState.logs.length;
+    if(!silent) toast('success','触控日志同步完成：更新 '+d.updated+' 份');
+    var target = (touchState.current && touchState.current.name) || d.latest;
+    if(target) await openTouchLog(target, true);
+  }catch(e){
+    $('touchSyncStatus').textContent = '同步失败：'+e.message;
+    $('touchSyncStatus').className = 'sync-status err';
+    if(!silent) toast('error','同步失败：'+e.message);
+  }finally{ setLoading(btn, false); }
+}
+function stopTouchFollow(){
+  if(touchState.followTimer){ clearInterval(touchState.followTimer); touchState.followTimer=null; }
+  touchState.followSeq++;
+  var cb=$('touchFollow'); if(cb) cb.checked=false;
+}
+function toggleTouchFollow(){
+  var cb=$('touchFollow');
+  if(!cb.checked){ stopTouchFollow(); return; }
+  if(touchState.followTimer) clearInterval(touchState.followTimer);
+  var seq=++touchState.followSeq;
+  syncTouchLogs(true);
+  touchState.followTimer=setInterval(function(){
+    if(seq!==touchState.followSeq){ stopTouchFollow(); return; }
+    syncTouchLogs(true);
+  },2000);
+}
 
 /* ---------- 预设 ---------- */
 var PRESETS = {
@@ -1472,7 +2211,7 @@ function bindEvents(){
   document.querySelectorAll('.tab-btn').forEach(function(b){ b.onclick = function(){ switchTab(b.dataset.tab); }; });
   document.querySelectorAll('.preset').forEach(function(b){ b.onclick = function(){ applyPreset(b.dataset.preset); }; });
   $('btnRefresh').onclick = function(){ refreshMeta($('btnRefresh')); };
-  $('btnTheme').onclick = toggleTheme;
+  $('btnTheme').onclick = function(){ toggleTheme(); drawTouch(); };
   $('lanBtn').onclick = function(){ copyText((state.meta&&state.meta.lanUrl)||'', '局域网地址'); };
   $('btnAdbConnect').onclick = function(){ adbConnect($('btnAdbConnect')); };
   $('adbAddr').onkeydown = function(e){ if(e.key==='Enter'){ e.preventDefault(); adbConnect($('btnAdbConnect')); } };
@@ -1496,6 +2235,31 @@ function bindEvents(){
   $('autoSyncLogs').onchange = savePrefs;
   $('phoneSearch').oninput = function(){ state.phoneFilter = $('phoneSearch').value; renderPhoneList(); };
   $('btnCopyPhone').onclick = function(){ copyText(state.currentPhone?state.currentPhone.text:'', '报错文本'); };
+  $('btnAnnotatorStart').onclick = function(){ startAnnotatorService($('btnAnnotatorStart')); };
+  $('btnAnnotatorStartBig').onclick = function(){ startAnnotatorService($('btnAnnotatorStartBig')); };
+  $('btnAnnotatorReload').onclick = function(){ checkAnnotatorStatus(true); };
+
+  $('btnTouchSync').onclick = function(){ syncTouchLogs(false, $('btnTouchSync')); };
+  $('touchFollow').onchange = toggleTouchFollow;
+  $('touchTaskFilter').onchange = function(){ touchState.filter = this.value; renderTouchList(); };
+  $('tlPlay').onclick = function(){ if(touchState.playing) pauseTouch(); else playTouch(); renderTimeline(); };
+  $('tlPrev').onclick = function(){ stepTouch(-1); };
+  $('tlNext').onclick = function(){ stepTouch(1); };
+  $('tlAll').onclick = showAllTouch;
+  $('tlSpeed').onchange = function(){
+    touchState.speed = Number(this.value)||1;
+    if(touchState.playing){ pauseTouch(); playTouch(); }
+  };
+  $('tlRange').oninput = function(){
+    pauseTouch(); touchState.showAll=false;
+    touchState.idx = Number(this.value)||0;
+    renderTimeline(); drawTouch();
+  };
+  $('touchCanvas').onmousemove = onTouchHover;
+  $('touchCanvas').onmouseleave = function(){ $('touchTip').style.display='none'; };
+  ['layerHeat','layerPoints','layerTrails','layerDead','layerGrid'].forEach(function(id){
+    $(id).onchange = drawTouch;
+  });
 
   $('mCancel').onclick = closeConfirm;
   $('mOk').onclick = async function(){ var cb = confirmCb; closeConfirm(); if(cb) await cb(); };
@@ -1516,7 +2280,11 @@ function bindEvents(){
     if(ins){ installApk(ins.dataset.rel, ins); return; }
     var vh = e.target.closest('[data-act="viewlog"]');
     if(vh){ viewLog(vh.dataset.id, vh); return; }
-    var li = e.target.closest('.log-item');
+    var tl = e.target.closest('#touchList .log-item');
+    if(tl){ openTouchLog(tl.dataset.name); return; }
+    var dr = e.target.closest('.dead-row');
+    if(dr){ touchState.highlight=Number(dr.dataset.i); renderDiagnostics(); drawTouch(); return; }
+    var li = e.target.closest('#phoneList .log-item');
     if(li){ openPhoneLog(li.dataset.name); return; }
     var th = e.target.closest('.thumb');
     if(th){ openLightbox(Number(th.dataset.idx)); return; }
@@ -1584,6 +2352,7 @@ class ConsoleHandler(BaseHTTPRequestHandler):
                 "devices": list_adb_devices(),
                 "artifacts": list_artifacts(),
                 "phoneLogs": list_phone_logs(),
+                "touchLogs": list_touch_logs(),
             })
             return
 
@@ -1609,6 +2378,44 @@ class ConsoleHandler(BaseHTTPRequestHandler):
             self.send_header("Content-Length", str(len(raw)))
             self.end_headers()
             self.wfile.write(raw)
+            return
+
+        if parsed.path == "/api/touch-logs/list":
+            self._send_json({"ok": True, "items": list_touch_logs()})
+            return
+
+        if parsed.path == "/api/annotator/status":
+            port = _annotator_port()
+            running = _port_open("127.0.0.1", port)
+            self._send_json({
+                "ok": True,
+                "running": running,
+                "port": port,
+                "url": f"http://127.0.0.1:{port}/tool/annotator",
+            })
+            return
+
+        if parsed.path == "/api/touch-logs/get":
+            name = (qs.get("name") or [""])[0]
+            if (
+                not name
+                or "/" in name or "\\" in name or ".." in name
+                or name != Path(name).name
+                or not name.startswith("OASA-touch-")
+                or not name.endswith(".json")
+            ):
+                self.send_error(HTTPStatus.BAD_REQUEST)
+                return
+            target = (TOUCH_LOGS_DIR / name).resolve()
+            if target.parent != TOUCH_LOGS_DIR.resolve() or not target.is_file():
+                self.send_error(HTTPStatus.NOT_FOUND)
+                return
+            try:
+                data = json.loads(target.read_text(encoding="utf-8", errors="replace"))
+            except Exception as exc:
+                self._send_json({"ok": False, "error": str(exc)}, 500)
+                return
+            self._send_json({"ok": True, "data": data})
             return
 
         if parsed.path == "/api/build":
@@ -1751,6 +2558,7 @@ class ConsoleHandler(BaseHTTPRequestHandler):
                 return
             shell_cmd = (
                 "find /storage/emulated/0/Android/data/com.oas.android/files/error-logs "
+                "/storage/emulated/0/Android/data/com.oas.android.beta/files/error-logs "
                 "/storage/emulated/0 -maxdepth 3 -iname 'OASA-error-*.md' 2>/dev/null"
             )
             code, out = run_capture([adb_path(), "-s", serial, "shell", shell_cmd], timeout=20)
@@ -1783,6 +2591,90 @@ class ConsoleHandler(BaseHTTPRequestHandler):
             self._send_json({"ok": True, "count": len(all_names), "newCount": len(pulled_new), "latest": latest, "message": msg})
             return
 
+        if parsed.path == "/api/touch-logs/sync":
+            body = self._read_json()
+            serial = (body.get("serial") or "").strip()
+            if not serial:
+                self._send_json({"ok": False, "message": "未选择 ADB 设备"}, 400)
+                return
+            # 同时扫描正式包与 beta 包；running 的会话文件在运行中会被实时重写，需按大小变化覆盖拉取。
+            shell_cmd = (
+                "for d in "
+                "/storage/emulated/0/Android/data/com.oas.android/files/touch-logs "
+                "/storage/emulated/0/Android/data/com.oas.android.beta/files/touch-logs; do "
+                "[ -d \"$d\" ] || continue; "
+                "for f in \"$d\"/OASA-touch-*.json; do "
+                "[ -f \"$f\" ] || continue; "
+                "stat -c '%s %Y %n' \"$f\" 2>/dev/null; "
+                "done; done"
+            )
+            code, out = run_capture([adb_path(), "-s", serial, "shell", shell_cmd], timeout=20)
+            remote: list[tuple[str, str, int, int]] = []
+            seen_names = set()
+            for ln in out.splitlines():
+                parts = ln.strip().split(" ", 2)
+                if len(parts) < 3:
+                    continue
+                try:
+                    remote_size, remote_mtime, rf = int(parts[0]), int(parts[1]), parts[2].strip()
+                except ValueError:
+                    continue
+                fname = Path(rf).name
+                if not (fname.startswith("OASA-touch-") and fname.endswith(".json")):
+                    continue
+                if fname in seen_names:
+                    continue
+                seen_names.add(fname)
+                remote.append((rf, fname, remote_size, remote_mtime))
+            latest = max(remote, key=lambda x: x[3])[1] if remote else ""
+            updated: list[str] = []
+            for rf, fname, remote_size, _mtime in remote:
+                dst = TOUCH_LOGS_DIR / fname
+                need_pull = True
+                if dst.is_file():
+                    local_running = False
+                    try:
+                        local_running = str(json.loads(
+                            dst.read_text(encoding="utf-8", errors="replace")
+                        ).get("status") or "") == "running"
+                    except Exception:
+                        pass
+                    need_pull = (
+                        local_running
+                        or dst.stat().st_size != remote_size
+                        or fname == latest
+                    )
+                if need_pull:
+                    c2, _ = run_capture([adb_path(), "-s", serial, "pull", rf, str(dst)], timeout=30)
+                    if c2 == 0 and dst.is_file():
+                        updated.append(fname)
+            if remote:
+                msg = f"同步完成：{len(updated)} 份更新（共 {len(remote)} 份触控日志）"
+            else:
+                msg = "手机里暂无触控日志"
+            self._send_json({
+                "ok": True,
+                "count": len(remote),
+                "updated": len(updated),
+                "latest": latest,
+                "items": list_touch_logs(),
+                "message": msg,
+            })
+            return
+
+        if parsed.path == "/api/annotator/start":
+            ok, msg = _start_annotator_server()
+            port = _annotator_port()
+            running = _port_open("127.0.0.1", port)
+            self._send_json({
+                "ok": ok and running,
+                "running": running,
+                "port": port,
+                "url": f"http://127.0.0.1:{port}/tool/annotator",
+                "error": "" if (ok and running) else msg,
+            })
+            return
+
         if parsed.path == "/api/phone-logs/logcat":
             body = self._read_json()
             serial = (body.get("serial") or "").strip()
@@ -1790,7 +2682,7 @@ class ConsoleHandler(BaseHTTPRequestHandler):
                 self._send_json({"ok": False, "message": "未选择 ADB 设备"}, 400)
                 return
             code, out = run_capture(
-                [adb_path(), "-s", serial, "logcat", "-d", "-s", "python.stdout", "python.stderr", "AndroidRuntime"],
+                [adb_path(), "-s", serial, "logcat", "-d", "-s", "OAS", "python.stdout", "python.stderr", "AndroidRuntime"],
                 timeout=15,
             )
             fname = f"logcat-{datetime.now().strftime('%Y%m%d-%H%M%S')}.txt"
