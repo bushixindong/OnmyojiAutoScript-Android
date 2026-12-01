@@ -159,7 +159,7 @@ jobs:
               'runtimeNotes': os.environ.get('RUNTIME_NOTES', ''),
               'appVersion': app_ver,
               'appVersionCode': app_code,
-              'appDownloadUrl': f'https://github.com/{repo}/releases/latest',
+              'appDownloadUrl': f'https://github.com/{repo}/releases/download/{tag}/OASA-{app_ver}.apk',
               'appNotes': '',
           }
           (upd / 'update.json').write_text(json.dumps(payload, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
