@@ -10,7 +10,7 @@ on:
       oas_ref:
         description: 'Upstream OAS branch or tag'
         required: true
-        default: 'mine'
+        default: 'stable'
       release_tag:
         description: 'Release tag to update or create'
         required: true

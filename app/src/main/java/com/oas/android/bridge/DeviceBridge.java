@@ -298,15 +298,26 @@ public final class DeviceBridge extends IDeviceBridge.Stub {
     private void awaitCapture(long timeoutMs) throws InterruptedException {
         FramePipeline current = renderer;
         if (current == null) throw new IllegalStateException("尚未创建取图通道");
+        long startedAt = SystemClock.elapsedRealtime();
         synchronized (frameLock) {
             long before = captureSequence;
             if (!frames.post(current::requestCapture)) throw new IllegalStateException("画面线程已停止");
-            long deadline = SystemClock.elapsedRealtime() + timeoutMs;
+            long deadline = startedAt + timeoutMs;
             while (captureSequence == before) {
                 long remaining = deadline - SystemClock.elapsedRealtime();
-                if (remaining <= 0) throw new IllegalStateException("虚拟屏没有有效新画面");
+                if (remaining <= 0) {
+                    long ageMs = frameAt == 0 ? -1 : SystemClock.elapsedRealtime() - frameAt;
+                    String powerInfo = "";
+                    try { if (power != null) powerInfo = ", power=" + power.status(); }
+                    catch (Exception ignored) { }
+                    throw new IllegalStateException("虚拟屏没有有效新画面 (waitMs=" + timeoutMs + ", frameAgeMs=" + ageMs + powerInfo + ")");
+                }
                 frameLock.wait(remaining);
             }
+        }
+        long elapsed = SystemClock.elapsedRealtime() - startedAt;
+        if (elapsed >= 1500) {
+            android.util.Log.w("OAS", "Slow virtual-display frame capture: " + elapsed + "ms");
         }
     }
 

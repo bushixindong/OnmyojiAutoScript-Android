@@ -10,7 +10,7 @@ on:
       oas_ref:
         description: 'Upstream OAS branch or tag'
         required: true
-        default: 'mine'
+        default: 'stable'
       release_tag:
         description: 'Release tag to publish (leave empty to use v<versionName>)'
         required: false
@@ -33,7 +33,7 @@ jobs:
       - name: Clone upstream OAS
         env:
           OAS_REPO: ${{ github.event.inputs.oas_repo || 'bushixindong/OnmyojiAutoScript' }}
-          OAS_REF: ${{ github.event.inputs.oas_ref || 'mine' }}
+          OAS_REF: ${{ github.event.inputs.oas_ref || 'stable' }}
         run: |
           git clone --depth=1 --branch "$OAS_REF" "https://github.com/${OAS_REPO}.git" upstream-oas
 

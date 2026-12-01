@@ -108,7 +108,7 @@ final class DisplayRenderer extends FramePipeline {
         handler.removeCallbacks(capturePending);
         if (closed || !captureRequested || lastComposition == 0) return;
         long now = SystemClock.elapsedRealtime();
-        if (now - lastComposition > 5000) return;
+        if (now - lastComposition > 30000) return;
         long wait = lastCapture + captureIntervalMs - now;
         if (wait > 0) {
             handler.postDelayed(capturePending, wait);

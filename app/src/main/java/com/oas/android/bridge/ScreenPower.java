@@ -27,8 +27,20 @@ final class ScreenPower implements AutoCloseable {
         @Override public void run() {
             if(display<0 || !(task || preview&&group>0))return;
             try {
-                if(Build.VERSION.SDK_INT>=31)ShellApis.invoke(power.getClass().getMethod("userActivity",int.class,long.class,int.class,int.class),power,display,SystemClock.uptimeMillis(),0,0);
-                else ShellApis.invoke(power.getClass().getMethod("userActivity",long.class,int.class,int.class),power,SystemClock.uptimeMillis(),0,0);
+                long now=SystemClock.uptimeMillis();
+                if(Build.VERSION.SDK_INT>=31) {
+                    Method userActivity=power.getClass().getMethod("userActivity",int.class,long.class,int.class,int.class);
+                    ShellApis.invoke(userActivity,power,display,now,0,0);
+                    // 熄灭实体屏仅关闭面板电源，主屏若无 userActivity 仍会触发系统自动锁屏/休眠并拖慢虚拟屏出帧；
+                    // 仅在系统仍处于交互态时续期主屏活跃时间（不会重新点亮已关闭电源的物理面板）。
+                    if(poweredOff && display!=0) {
+                        try {
+                            android.os.PowerManager pm=(android.os.PowerManager)context.getSystemService(Context.POWER_SERVICE);
+                            if(pm!=null && pm.isInteractive())ShellApis.invoke(userActivity,power,0,now,0,0);
+                        }catch(Exception ignored) { }
+                    }
+                }
+                else ShellApis.invoke(power.getClass().getMethod("userActivity",long.class,int.class,int.class),power,now,0,0);
                 if(Build.VERSION.SDK_INT>=36 && group>0) {
                     Object interactive=ShellApis.invoke(power.getClass().getMethod("isDisplayInteractive",int.class),power,display);
                     if(Boolean.FALSE.equals(interactive))ShellApis.invoke(power.getClass().getMethod("wakeUpWithDisplayId",long.class,int.class,String.class,String.class,int.class),power,SystemClock.uptimeMillis(),2,"oasa:virtual","com.android.shell",display);

@@ -230,7 +230,8 @@ extern "C" JNIEXPORT jlong JNICALL Java_com_oas_android_bridge_NativeFrames_hard
 extern "C" JNIEXPORT jboolean JNICALL Java_com_oas_android_bridge_NativeFrames_readHardwareFrame(
     JNIEnv* env,jclass type,jlong handle,jobject store,jlong time) {
     auto frame = from(handle)->frame();
-    if (!frame.image || elapsedMillis()-frame.time > 5000) return false;
+    // 息屏或静态组队等待画面下虚拟屏可能超过 5s 无新合成帧，放宽至 30s 容忍静帧（游戏离屏时由 invalidateHardwareFrame 主动清空）
+    if (!frame.image || elapsedMillis()-frame.time > 30000) return false;
     AHardwareBuffer* buffer = nullptr;
     if (AImage_getHardwareBuffer(frame.image.get(),&buffer) != AMEDIA_OK || !buffer) return false;
     AHardwareBuffer_Desc info{};
