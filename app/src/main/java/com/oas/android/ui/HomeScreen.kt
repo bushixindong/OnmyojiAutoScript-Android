@@ -1119,6 +1119,15 @@ fun ScreenDestination(controller: OasController, onDevice: () -> Unit) {
                         contentPadding = PaddingValues(horizontal = 8.dp, vertical = 8.dp),
                         modifier = Modifier.weight(1f)
                     ) { Text(if(controller.floatingBallVisible) "关闭悬浮球" else "打开悬浮球", maxLines = 1, overflow = TextOverflow.Ellipsis) }
+                    if(!controller.mode) {
+                        OutlinedButton(
+                            onClick = controller::triggerScreenOff,
+                            enabled = !controller.systemBusy && (controller.screenOffMode == "saver" || (controller.connected && controller.environmentReady)),
+                            shape = RoundedCornerShape(10.dp),
+                            contentPadding = PaddingValues(horizontal = 8.dp, vertical = 8.dp),
+                            modifier = Modifier.weight(1f)
+                        ) { Text("息屏", maxLines = 1, overflow = TextOverflow.Ellipsis) }
+                    }
                 }
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                     Text(

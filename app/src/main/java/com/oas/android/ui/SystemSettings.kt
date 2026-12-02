@@ -47,7 +47,59 @@ fun SystemSettings(controller: OasController) {
                     catch (_: android.content.ActivityNotFoundException) { controller.notify("请在系统设置中允许 OASA 使用闹钟和提醒") }
                 }) { Text("允许精确闹钟，以便长时间等待时休眠") }
             }
-            SystemToggle("自动熄屏", "后台运行时关闭实体屏", controller.autoPanelOff) { controller.systemOption("autoPanelOff", it) }
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text("息屏方式", style = MaterialTheme.typography.bodyMedium)
+                Text(
+                    if (controller.screenOffMode == "panel") {
+                        "点击息屏时关闭实体屏幕供电（强力省电），按音量键或电源键亮屏"
+                    } else {
+                        "点击息屏时进入纯黑防烧屏挂机页，不触发锁屏降帧，按音量 + / - 键退出"
+                    },
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    listOf("saver" to "挂机屏保 · 推荐", "panel" to "硬件断电").forEach { (value, label) ->
+                        FilterChip(
+                            selected = controller.screenOffMode == value,
+                            onClick = { controller.updateScreenOffMode(value) },
+                            label = { Text(label) }
+                        )
+                    }
+                }
+                if (controller.screenOffMode == "saver") {
+                    Text(
+                        "屏保亮度",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                    val presets = listOf(
+                        -1f to "跟随系统",
+                        0.20f to "20%",
+                        0.40f to "40%",
+                        0.60f to "60%",
+                        0.80f to "80%",
+                        1.00f to "100%"
+                    )
+                    presets.chunked(3).forEach { rowItems ->
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            rowItems.forEach { (level, label) ->
+                                val selected = if (level < 0f) {
+                                    controller.screenSaverBrightness < 0f
+                                } else {
+                                    controller.screenSaverBrightness >= 0f &&
+                                        kotlin.math.abs(controller.screenSaverBrightness - level) < 0.06f
+                                }
+                                FilterChip(
+                                    selected = selected,
+                                    onClick = { controller.updateScreenSaverBrightness(level) },
+                                    label = { Text(label) }
+                                )
+                            }
+                        }
+                    }
+                }
+            }
             SystemToggle("自动静音游戏", "运行时静音游戏，结束恢复", controller.autoMute) { controller.systemOption("autoMute", it) }
             SystemToggle("帧率监测", "显示实时游戏帧率", controller.fpsEnabled) { controller.systemOption("fpsEnabled", it) }
             SystemToggle(
@@ -81,9 +133,6 @@ fun SystemSettings(controller: OasController) {
                 val warning = info.optString("powerError").trim()
                 if(warning.isNotBlank()) Text(warning, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    OutlinedButton(onClick = { controller.panelPower(false) }, enabled = !controller.systemBusy && info.optInt("displayId", -1) > 0) {
-                        Text("熄灭实体屏幕")
-                    }
                     OutlinedButton(onClick = controller::toggleGameAudio, enabled = !controller.systemBusy) {
                         Text(if(controller.gameMuted) "恢复游戏声音" else "静音游戏")
                     }

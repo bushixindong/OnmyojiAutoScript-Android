@@ -23,6 +23,8 @@
         </activity>
         <activity android:name=".EngineActivity" android:exported="false" android:screenOrientation="portrait" />
         <activity android:name=".ToolsActivity" android:exported="false" android:screenOrientation="portrait" />
+        <activity android:name=".ScreenSaverActivity" android:exported="false" android:launchMode="singleTop"
+            android:screenOrientation="portrait" android:excludeFromRecents="true" />
         <activity android:name=".ProbeActivity" android:exported="true" android:permission="android.permission.DUMP"
             android:taskAffinity="com.oas.android.probe" android:excludeFromRecents="true" android:resizeableActivity="true" />
         <service android:name=".MonitorService" android:exported="false" android:foregroundServiceType="specialUse">

@@ -1,5 +1,5 @@
 {
-  "runtimeVersion": "1.0.5.10",
+  "runtimeVersion": "1.0.5.13",
   "tasks": [
     "AbyssShadows",
     "ActivityShikigami",
@@ -45,6 +45,7 @@
     "MetaDemon",
     "MetaDemonTicket",
     "MysteryShop",
+    "Netherworld",
     "Nian",
     "Orochi",
     "OtherWorldTwilight",
@@ -64,14 +65,14 @@
     "WantedQuests",
     "WeeklyTrifles"
   ],
-  "taskCount": 62,
-  "fileCount": 4192,
-  "unpackedBytes": 75757087,
+  "taskCount": 63,
+  "fileCount": 4196,
+  "unpackedBytes": 75813520,
   "portabilityEdits": {
     "tasks/Component/SwitchAccount/switch_account.py": "from adbutils import device",
     "tasks/Quiz/script_task.py": "from module.device.screenshot import Screenshot"
   },
-  "archiveSha256": "39ce94d79a84ee817581f032cd8a9a8b8f9d55b13c923793714806566afdffc6",
+  "archiveSha256": "d1a5f5b29fbd1aa9897b0706f877216477ec1173b7475a6a47479eaf7ac5d1b4",
   "thirdPartyImports": [
     "Crypto",
     "PIL",
@@ -310,18 +311,18 @@
     },
     {
       "path": "module/config/config_manual.py",
-      "size": 1709,
-      "sha256": "cc0f5f4c819da44b6c1d7c389ab41b1ccb8da089fc580fe2a29304487f5ee46f"
+      "size": 1723,
+      "sha256": "6905c82379988296726c8e893cb16f5b05e9dabedb622e9fd887a387eab6f368"
     },
     {
       "path": "module/config/config_menu.py",
-      "size": 2679,
-      "sha256": "4b6f2ce6f78fac6086f9f383fd7588181a085e47c95da06f0135f5600b85c846"
+      "size": 2693,
+      "sha256": "25bee79d9e9daff30216d983d77400d6ae28fe42bcbf955a0e138731c243ac7b"
     },
     {
       "path": "module/config/config_model.py",
-      "size": 26909,
-      "sha256": "a6eaa50372aafce6254ae3179e2925017b576534b07f7afc661563d0419eeb12"
+      "size": 27024,
+      "sha256": "8c849f8da492cb527fdb3c4c4f6252f195dddc5a90a7f6a665c7793d48f9b7bf"
     },
     {
       "path": "module/config/config_modify.py",
@@ -347,6 +348,11 @@
       "path": "module/config/config_watcher.py",
       "size": 1263,
       "sha256": "1ef66e70d07f10c5417f544312da7b359083167099e1f2857f03df572a809d6a"
+    },
+    {
+      "path": "module/config/i18n/zh-CN.json",
+      "size": 82,
+      "sha256": "55c91292621bf35411786b88c6ef4ca6c9bcd481384328b92432dae2696117a7"
     },
     {
       "path": "module/config/multi_select.py",
@@ -730,8 +736,8 @@
     },
     {
       "path": "module/image/rpc.py",
-      "size": 15516,
-      "sha256": "6af24d248da31c9e1258b26061e8b296c53498020e55a4efa3084f87b8985249"
+      "size": 16136,
+      "sha256": "e6da8143aab936f19ca491da88f59f989c30ad1b729a28e815595802b604a37b"
     },
     {
       "path": "module/image/runtime.py",
@@ -3225,8 +3231,8 @@
     },
     {
       "path": "tasks/BondlingFairyland/script_task.py",
-      "size": 34001,
-      "sha256": "c31a53b86576196c27887beb7420df0f7651acd351f0a0b2004a931783b15ba5"
+      "size": 44080,
+      "sha256": "94b262cf47b25386c46886e54504a1e64b54cbaebfe62377a3772d52eb2cb7b5"
     },
     {
       "path": "tasks/BondlingFairyland/stone/buy_add.png",
@@ -4650,8 +4656,8 @@
     },
     {
       "path": "tasks/Chess/config.py",
-      "size": 4925,
-      "sha256": "0915cb30683a36ca43a288275e9c2a847a745b638d98d6eb9ce28ebdb83d76a8"
+      "size": 7679,
+      "sha256": "d84eba6dcb5fbc84c6dcd0205caf61d97d10889625377d54c570fe1b87118954"
     },
     {
       "path": "tasks/Chess/resource/badge/badge_hand_icons.py",
@@ -6675,8 +6681,8 @@
     },
     {
       "path": "tasks/Chess/runtime/economy.py",
-      "size": 48594,
-      "sha256": "2cf6159d5974fc5171f965187bbdd93935e640df93495c452da3dba8d9fd88cd"
+      "size": 53685,
+      "sha256": "4be363745e50be8f5634e42f90658750e401f01ec46861efc8d9020a33c852c6"
     },
     {
       "path": "tasks/Chess/runtime/events.py",
@@ -6690,8 +6696,8 @@
     },
     {
       "path": "tasks/Chess/runtime/hand_operations.py",
-      "size": 105428,
-      "sha256": "e1919fdab2348065114aaa70112f68448c70808d89efaa12a968a4ab353798b3"
+      "size": 120481,
+      "sha256": "1d32b0d9a742a5faeeacbeddf37434fd4b62eaaed90ef0286711149971610839"
     },
     {
       "path": "tasks/Chess/runtime/hyakki_draft.py",
@@ -6725,8 +6731,8 @@
     },
     {
       "path": "tasks/Chess/runtime/state.py",
-      "size": 3310,
-      "sha256": "4a0f4151e0aeae4bc6e17584d7a8b99f4177c1d1f8d8bf97f731547031bb5010"
+      "size": 3691,
+      "sha256": "8721d4d6b570abb8af51fc3a4ecf9209a498d427597648664087fbb5a764d6ab"
     },
     {
       "path": "tasks/Chess/runtime/state_loop.py",
@@ -6735,8 +6741,8 @@
     },
     {
       "path": "tasks/Chess/script_task.py",
-      "size": 46577,
-      "sha256": "e7f266de37f3b537a838414e5086f5e82303b753367282b81cc65a653b40ae19"
+      "size": 47453,
+      "sha256": "9b2c0564c07aa20e086243147c16172facc19d3685da293cebbac8b8e79137fb"
     },
     {
       "path": "tasks/Chess/shikigami/card/card_aoandon.png",
@@ -10000,8 +10006,8 @@
     },
     {
       "path": "tasks/Component/GeneralBattle/assets.py",
-      "size": 12557,
-      "sha256": "7d3dc7227c0adf3f43c8a0bb2930398792cfe7cc038bfd8f7292b2661786ac55"
+      "size": 12525,
+      "sha256": "b8ca35466fefb08f4643e2cb3d0a131182b7d7da267b31fa90d7e0a270f809eb"
     },
     {
       "path": "tasks/Component/GeneralBattle/config_general_battle.py",
@@ -10035,8 +10041,8 @@
     },
     {
       "path": "tasks/Component/GeneralBattle/gb/gb_confirm_close_diff_soul.png",
-      "size": 3599,
-      "sha256": "01dd087f55d9b25977b2232949e7b000aee0f5910c9b1d51890e1aa5789a25b6"
+      "size": 9658,
+      "sha256": "003ae88fa311673517c3f8a6f9607607cbf0a502eecac5f73ccbff797c9c3158"
     },
     {
       "path": "tasks/Component/GeneralBattle/gb/gb_de_win.png",
@@ -10045,8 +10051,8 @@
     },
     {
       "path": "tasks/Component/GeneralBattle/gb/gb_disable_7days_diff_soul.png",
-      "size": 730,
-      "sha256": "87c9b70eddbf745c361eb8a8c45d4541c451c2441ec825fc50616ca0ea9372ec"
+      "size": 2565,
+      "sha256": "9ff2bc1ede6908f26cb12ec4cd7c26d326b38f1586e6c137704d364190375e55"
     },
     {
       "path": "tasks/Component/GeneralBattle/gb/gb_exit.png",
@@ -10195,8 +10201,8 @@
     },
     {
       "path": "tasks/Component/GeneralBattle/gb/img_supplement.json",
-      "size": 1022,
-      "sha256": "125ed179a050a0c34594348db8cbf9539ee048143bdff467354a5ba3f3dcce96"
+      "size": 1059,
+      "sha256": "0f7126771586198de609a21e6269f9a775a8f83517c3c4ab5344e3ada69ffaf8"
     },
     {
       "path": "tasks/Component/GeneralBattle/gb/ocr.json",
@@ -10325,8 +10331,8 @@
     },
     {
       "path": "tasks/Component/GeneralInvite/general_invite.py",
-      "size": 34058,
-      "sha256": "67cfe5a2be6405641347b4985ecd1064eb8fa192ee7bc4088acaae4bb743ff6c"
+      "size": 43783,
+      "sha256": "88f790141fb2ac86d013e026e7849bce3444ca9036d2e8992e2a4c1d9ea04460"
     },
     {
       "path": "tasks/Component/GeneralInvite/gi/gi_add_1.png",
@@ -10590,8 +10596,8 @@
     },
     {
       "path": "tasks/Component/GeneralRoom/general_room.py",
-      "size": 6104,
-      "sha256": "ab0f68251f23b61d1c1650a9fd3405b4fdc61445bbdf3a8470b21f3b0028b4f4"
+      "size": 6451,
+      "sha256": "f5dd2fc6682378436fd3c7f92c5b606a86810acd3406f377b05572c19a46bedb"
     },
     {
       "path": "tasks/Component/GeneralRoom/gr/gr_create_ensure.png",
@@ -11610,8 +11616,8 @@
     },
     {
       "path": "tasks/DailyTrifles/script_task.py",
-      "size": 31920,
-      "sha256": "1a22bb2c1484d403d359d5a2dd0cc00a80461bb8a577ecee8e1e7dc1422e04bc"
+      "size": 32318,
+      "sha256": "3bc08cd960cca269eb92be19aa40b3f6f785d3acfe90579cf6c4384e06ffc933"
     },
     {
       "path": "tasks/DailyTrifles/store/image.json",
@@ -15410,8 +15416,8 @@
     },
     {
       "path": "tasks/Hunt/config.py",
-      "size": 1539,
-      "sha256": "f9d4a74bbd08a12381de609e7c68e1ce21928063eb627377df12caf192d2a4d3"
+      "size": 1242,
+      "sha256": "7b3ae9aa76303c2b859bbaf93c56226b03cc93d21fd30db5e48e09c8ecc8ff22"
     },
     {
       "path": "tasks/Hunt/hunt/click.json",
@@ -15475,8 +15481,8 @@
     },
     {
       "path": "tasks/Hunt/script_task.py",
-      "size": 6275,
-      "sha256": "1e05773381e08382fb5eea374a3e143163bad73844c92368e68d45d0308c6fce"
+      "size": 3733,
+      "sha256": "292cce546848994d6a16318f2c9bfb0ca85b900145d8ef7c4d232e2457cf699e"
     },
     {
       "path": "tasks/Hyakkiyakou/agent/agent.py",
@@ -17324,6 +17330,21 @@
       "sha256": "5a7a8f56cb262e0a6e55c66792d876d288033fe40def1e3eb8664a729a3ae523"
     },
     {
+      "path": "tasks/Netherworld/__init__.py",
+      "size": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "tasks/Netherworld/config.py",
+      "size": 825,
+      "sha256": "72de1a8b4775d6c9342deeb8d641e058c11d242ac77284bf11f98d469f70c077"
+    },
+    {
+      "path": "tasks/Netherworld/script_task.py",
+      "size": 3872,
+      "sha256": "6d576e1f83bfd49afcae2ab72865ba64050b53211b760258f73a00956ff96a86"
+    },
+    {
       "path": "tasks/Nian/assets.py",
       "size": 1451,
       "sha256": "7db7896241d3fc067f88f7aea4161236f5fb682f2383482edbc294d29e9351bd"
@@ -19070,8 +19091,8 @@
     },
     {
       "path": "tasks/SixRealms/moon_sea/moon_sea.py",
-      "size": 10271,
-      "sha256": "db2f92b02bbc87c2c8f4447cdca2f23494f4f9555150a5f3728fc84131615536"
+      "size": 10834,
+      "sha256": "f7710f9e0f76ebfd51633ebdb89c35e2a19853731a9aa4bc36589f4667213315"
     },
     {
       "path": "tasks/SixRealms/moon_sea/ms/animate.json",
@@ -19445,8 +19466,8 @@
     },
     {
       "path": "tasks/SixRealms/peacock_kingdom/peacock_kingdom.py",
-      "size": 6673,
-      "sha256": "dc2583e2dece25d848159e10c763073eb2093bf3588b8af8fbfb30a44bf20d13"
+      "size": 7237,
+      "sha256": "b2f2617215fd29a31d0a70fdf5685570112b6c9f9a653b06921deba60f97a866"
     },
     {
       "path": "tasks/SixRealms/peacock_kingdom/pk/image.json",

@@ -27,11 +27,31 @@ public final class DeviceSession {
     public volatile IDeviceBridge bridge;
     private volatile IDeviceBridge rootBridge;
     public volatile String message = "请先启动 Shizuku，再授权 OAS";
+    public volatile String runningTaskTitle = "";
     public volatile boolean primaryMode;
     public final java.util.concurrent.atomic.AtomicBoolean taskActive = new java.util.concurrent.atomic.AtomicBoolean();
     public final java.util.concurrent.atomic.AtomicInteger stateVersion = new java.util.concurrent.atomic.AtomicInteger();
     public volatile boolean binding;
     public static final String SHIZUKU_PACKAGE = "moe.shizuku.privileged.api";
+    private final java.util.concurrent.atomic.AtomicLong lastVolumeWakeAt = new java.util.concurrent.atomic.AtomicLong();
+    private final android.content.BroadcastReceiver volumeWakeReceiver = new android.content.BroadcastReceiver() {
+        @Override public void onReceive(Context context, android.content.Intent intent) {
+            IDeviceBridge current = bridge;
+            if (current == null || !current.asBinder().isBinderAlive()) return;
+            long now = android.os.SystemClock.elapsedRealtime();
+            long prev = lastVolumeWakeAt.get();
+            if (now - prev < 400 || !lastVolumeWakeAt.compareAndSet(prev, now)) return;
+            new Thread(() -> {
+                try {
+                    org.json.JSONObject status = new org.json.JSONObject(current.systemStatus());
+                    if (status.optBoolean("panelOff", false)) {
+                        current.setDisplayPower(true);
+                        notifyStateChanged();
+                    }
+                } catch (Throwable ignored) { }
+            }, "oas-volume-wake").start();
+        }
+    };
     private final ServiceConnection connection = new ServiceConnection() {
         @Override public void onServiceConnected(ComponentName name, IBinder binder) {
             new Thread(() -> attachShizuku(binder), "oas-shizuku-connect").start();
@@ -105,6 +125,16 @@ public final class DeviceSession {
         Shizuku.addRequestPermissionResultListener((requestCode, result) -> {
             if (result == PackageManager.PERMISSION_GRANTED) connect(); else update("未获得 Shizuku 授权");
         });
+        try {
+            android.content.IntentFilter filter = new android.content.IntentFilter();
+            filter.addAction("android.media.VOLUME_CHANGED_ACTION");
+            filter.addAction("android.media.STREAM_MUTE_CHANGED_ACTION");
+            filter.addAction(android.media.AudioManager.RINGER_MODE_CHANGED_ACTION);
+            androidx.core.content.ContextCompat.registerReceiver(
+                appContext, volumeWakeReceiver, filter, androidx.core.content.ContextCompat.RECEIVER_EXPORTED);
+        } catch (Throwable error) {
+            android.util.Log.w("OAS", "Register volume wake receiver failed", error);
+        }
     }
 
     public boolean isShizukuInstalled() {
@@ -208,6 +238,11 @@ public final class DeviceSession {
             }catch(Exception error){failure=error;}
             if(failure!=null)throw failure;
         }
+    }
+
+    public void setRunningTaskTitle(String title) {
+        runningTaskTitle = title == null ? "" : title.trim();
+        notifyStateChanged();
     }
 
     public void notifyStateChanged() {

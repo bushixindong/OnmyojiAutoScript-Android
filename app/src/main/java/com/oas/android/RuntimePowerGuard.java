@@ -19,7 +19,7 @@ public final class RuntimePowerGuard implements AutoCloseable {
     private final SharedPreferences options;
     private final String pkg;
     private PowerManager.WakeLock cpu;
-    private boolean muted;
+    private boolean muted, saverLaunched;
     private final Context context;
     private final AlarmManager alarms;
     private final long timeout;
@@ -50,7 +50,6 @@ public final class RuntimePowerGuard implements AutoCloseable {
             session.requireBridge().configureRuntime(true,awake,options.getBoolean("fpsEnabled",true));
             session.requireBridge().configureFrameRates(options.getInt("captureFps",30),options.getInt("previewFps",30));
             if(options.getBoolean("autoMute",false)&&!session.isGameMuted(pkg)) {muted=true;session.setGameMuted(pkg,true);}
-            if(options.getBoolean("autoPanelOff",false)&&!session.primaryMode)session.requireBridge().setDisplayPower(false);
         }catch(Exception failure){close();throw failure;}
     }
     private void acquireCpu() {
@@ -116,6 +115,11 @@ public final class RuntimePowerGuard implements AutoCloseable {
         if (registered) {
             context.unregisterReceiver(wake);
             registered = false;
+        }
+        if (saverLaunched) {
+            saverLaunched = false;
+            try { ScreenSaverActivity.closeIfAuto(context); }
+            catch (Exception ignored) { }
         }
         try {if(muted)session.setGameMuted(pkg,false);}
         catch(Exception error){session.update("任务结束，游戏声音恢复待重试："+error.getMessage());}

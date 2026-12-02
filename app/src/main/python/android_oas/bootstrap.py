@@ -46,6 +46,15 @@ def wake_schedule():
     _wakeup_event.set()
 
 def _notify_state():
+    set_title=getattr(_host,'setRunningTaskTitle',None)
+    if callable(set_title):
+        try:
+            title=''
+            if _active and _running_task:
+                translations=_load_labels()[0]
+                title=translations.get(_running_task,_running_task)
+            set_title(str(title))
+        except Exception:pass
     fn=getattr(_host,'notifyStateChanged',None)
     if callable(fn):
         try:fn()

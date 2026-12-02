@@ -131,7 +131,7 @@ public final class MonitorService extends Service {
                 }
             } catch (Exception saving) { session.update(detail + "；记录保存失败：" + saving.getMessage()); }
             if (interrupted) Thread.currentThread().interrupt();
-        } finally { running.set(false); session.taskActive.set(false); session.notifyStateChanged(); stopSelf(); }
+        } finally { running.set(false); session.taskActive.set(false); session.setRunningTaskTitle(""); stopSelf(); }
     }
     private String recognize(ScreenRecognizer recognizer) throws Exception {
         Bitmap frame = session.screenshot();

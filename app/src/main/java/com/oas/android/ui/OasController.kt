@@ -71,6 +71,14 @@ class OasController(private val activity: Activity) {
     var systemInfo by mutableStateOf(JSONObject()); private set
     var keepAwake by mutableStateOf(preferences.getBoolean("keepAwake",true)); private set
     var autoPanelOff by mutableStateOf(preferences.getBoolean("autoPanelOff",false)); private set
+    var screenOffMode by mutableStateOf(
+        when (preferences.getString("screenOffMode", null)) {
+            "panel" -> "panel"
+            "saver" -> "saver"
+            else -> if (preferences.getBoolean("autoPanelOff", false)) "panel" else "saver"
+        }
+    ); private set
+    var screenSaverBrightness by mutableFloatStateOf(preferences.getFloat("screenSaverBrightness", -1f)); private set
     var autoMute by mutableStateOf(preferences.getBoolean("autoMute",false)); private set
     var fpsEnabled by mutableStateOf(preferences.getBoolean("fpsEnabled",true)); private set
     var floatingBallEnabled by mutableStateOf(preferences.getBoolean("floatingBallEnabled", true)); private set
@@ -820,6 +828,28 @@ class OasController(private val activity: Activity) {
         captureFps=capture;previewFps=preview
         preferences.edit().putInt("captureFps",capture).putInt("previewFps",preview).apply()
         if(connected) systemOperation {session.requireBridge().configureFrameRates(capture,preview)}
+    }
+    fun updateScreenOffMode(value: String) {
+        val normalized = if (value == "panel") "panel" else "saver"
+        screenOffMode = normalized
+        autoPanelOff = normalized == "panel"
+        preferences.edit().putString("screenOffMode", normalized).putBoolean("autoPanelOff", autoPanelOff).apply()
+    }
+    fun updateScreenSaverBrightness(value: Float) {
+        val normalized = if (value < 0f) -1f else value.coerceIn(0.05f, 1.0f)
+        screenSaverBrightness = normalized
+        preferences.edit().putFloat("screenSaverBrightness", normalized).apply()
+    }
+    fun openScreenSaver() {
+        try { ScreenSaverActivity.launch(activity, false) }
+        catch (problem: Throwable) { notify("无法打开挂机屏保：" + (problem.message ?: "未知错误")) }
+    }
+    fun triggerScreenOff() {
+        if (screenOffMode == "panel") {
+            panelPower(false)
+        } else {
+            openScreenSaver()
+        }
     }
     fun panelPower(on: Boolean) = systemOperation {session.requireBridge().setDisplayPower(on)}
     fun toggleGameAudio() = systemOperation {session.setGameMuted(gamePackage,!session.isGameMuted(gamePackage))}

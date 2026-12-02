@@ -47,7 +47,7 @@ public class PythonHost implements AutoCloseable {
             while((count=input.read(buffer))!=-1){check();total+=count;if(total>64L*1024*1024)throw new IllegalArgumentException("任务文件超过 64 MB");output.write(buffer,0,count);}
         }
     }
-    public void launch(String name)throws Exception{check();session.requireBridge().launch(name);}
+    public void launch(String name)throws Exception{check();ensureDisplay();session.requireBridge().launch(name);}
     public void stopPackage(String name)throws Exception{check();session.requireBridge().stopPackage(name);}
     public void releaseDisplay()throws Exception{
         check();
@@ -81,6 +81,7 @@ public class PythonHost implements AutoCloseable {
     public void inputText(String text)throws Exception{touching();session.requireBridge().inputText(text);}
     public void replaceText(String text)throws Exception{touching();session.requireBridge().selectAllText();session.requireBridge().inputText(text);}
     public void log(String text){session.update(text);android.util.Log.i("OAS_ENGINE",text);}
+    public void setRunningTaskTitle(String title){session.setRunningTaskTitle(title);}
     public void notifyStateChanged(){session.notifyStateChanged();}
     public int touches(){return touches;}
 }
