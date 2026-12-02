@@ -23,6 +23,8 @@ _active=False
 _schedule_active=False
 _ready=False
 _running_task=None
+_running_battle_done=0
+_running_battle_limit=0
 _last_outcome=None
 _sleep=time.sleep
 _guard=None
@@ -45,14 +47,36 @@ def request_stop():
 def wake_schedule():
     _wakeup_event.set()
 
+def _extract_task_limit(settings,task_name):
+    try:
+        from module.config.utils import convert_to_underscore
+        task_obj=getattr(settings.model,convert_to_underscore(task_name),None)
+        if task_obj is None:return 0
+        for field_name in getattr(type(task_obj),'model_fields',{}):
+            sub=getattr(task_obj,field_name,None)
+            val=getattr(sub,'limit_count',None)
+            if isinstance(val,int) and val>0:
+                return val
+    except Exception:pass
+    return 0
+
 def _notify_state():
     set_title=getattr(_host,'setRunningTaskTitle',None)
     if callable(set_title):
         try:
             title=''
             if _active and _running_task:
-                translations=_load_labels()[0]
-                title=translations.get(_running_task,_running_task)
+                translations=_label_map()
+                base=translations.get(_running_task,_running_task)
+                if _running_battle_done>0:
+                    if _running_battle_limit>0:
+                        title=f'{base} · {_running_battle_done}/{_running_battle_limit}'
+                    else:
+                        title=f'{base} · 已完成 {_running_battle_done} 次'
+                elif _running_battle_limit>0:
+                    title=f'{base} · 0/{_running_battle_limit}'
+                else:
+                    title=base
             set_title(str(title))
         except Exception:pass
     fn=getattr(_host,'notifyStateChanged',None)
@@ -147,6 +171,18 @@ def initialize(root,host,mirror_dir=''):
                 line=f'{stamp} | {record.levelname} | {msg}'
                 _recent_logs.append(line)
                 host.log(line)
+                if _active and _running_task:
+                    global _running_battle_done
+                    if msg.startswith('Battle result:'):
+                        _running_battle_done+=1
+                        _notify_state()
+                    elif msg.startswith('Current count:'):
+                        try:
+                            cur=int(msg.split(':',1)[1].strip())
+                            if cur-1>_running_battle_done:
+                                _running_battle_done=cur-1
+                                _notify_state()
+                        except Exception:pass
                 day_str=time.strftime('%Y-%m-%d',lt)
                 _append_daily_log(f'{day_str} {stamp} | {record.levelname} | {msg}\n')
             except Exception:pass
@@ -960,7 +996,7 @@ def income_delete(date_text=None,script_name=None):
     return json.dumps(dict(script_name=name,deleted=deleted,dates=remaining),ensure_ascii=False)
 
 def run(name,host=None,preset=None):
-    global _active,_running_task,_last_outcome,_host
+    global _active,_running_task,_running_battle_done,_running_battle_limit,_last_outcome,_host
     from module.device.device import Device
     from module.exception import GameNotRunningError,TaskEnd
     with _config_lock:
@@ -968,7 +1004,7 @@ def run(name,host=None,preset=None):
         if preset is not None:_activate_preset_locked(preset)
         if _host is not None and _host.isRunning():
             _stop_event.clear()
-        _active=True;_running_task=name;_last_outcome=None
+        _active=True;_running_task=name;_running_battle_done=0;_running_battle_limit=_extract_task_limit(config(),name);_last_outcome=None
     _notify_state()
     cooperation=None
     device=None
@@ -1050,7 +1086,7 @@ def run(name,host=None,preset=None):
             _finish_touch_session(touch_sess,status=run_status,detail=run_detail)
         except Exception:
             pass
-        with _config_lock:_active=False;_running_task=None
+        with _config_lock:_active=False;_running_task=None;_running_battle_done=0;_running_battle_limit=0
         _notify_state()
         if cooperation is not None:cooperation.close()
 
