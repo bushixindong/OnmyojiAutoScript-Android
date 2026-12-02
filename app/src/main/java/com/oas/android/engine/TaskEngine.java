@@ -10,7 +10,15 @@ import java.util.zip.*;
 
 /** Installs only the audited source pack in app-private storage, never a user's desktop config. */
 public final class TaskEngine {
-    private static PyObject module;
+    private static volatile PyObject module;
+    private static final java.util.concurrent.ExecutorService SIGNAL_EXECUTOR =
+        java.util.concurrent.Executors.newSingleThreadExecutor(r -> {
+            Thread t = new Thread(r, "oas-engine-signal");
+            t.setDaemon(true);
+            return t;
+        });
+    private static final java.util.concurrent.atomic.AtomicBoolean STOP_QUEUED =
+        new java.util.concurrent.atomic.AtomicBoolean(false);
     private TaskEngine(){}
     public static synchronized PyObject initialize(Context context,PythonHost host)throws Exception{
         File root=new File(context.getFilesDir(),"oas-engine");
@@ -57,13 +65,18 @@ public final class TaskEngine {
     }
     public static void requestStop(){
         PyObject current=module;
-        if(current!=null){
+        if(current==null || !STOP_QUEUED.compareAndSet(false, true)) return;
+        SIGNAL_EXECUTOR.execute(() -> {
+            STOP_QUEUED.set(false);
             try{current.callAttr("request_stop");}catch(Throwable ignored){}
-        }
+        });
     }
     public static void wakeSchedule() {
         PyObject current = module;
-        if (current != null) current.callAttr("wake_schedule");
+        if (current == null) return;
+        SIGNAL_EXECUTOR.execute(() -> {
+            try { current.callAttr("wake_schedule"); } catch (Throwable ignored) {}
+        });
     }
     private static String read(InputStream input)throws IOException{ByteArrayOutputStream output=new ByteArrayOutputStream();byte[] bytes=new byte[16384];int n;while((n=input.read(bytes))!=-1)output.write(bytes,0,n);return output.toString("UTF-8");}
 }

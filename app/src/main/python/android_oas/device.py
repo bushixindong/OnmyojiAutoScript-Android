@@ -104,19 +104,41 @@ def install(root,host,check):
         screenshot_nemu_ipc=screenshot_adb
         screenshot_window_background=screenshot_adb
         screenshot_scrcpy=screenshot_adb
-        def click_adb(self,x,y):check();host.tap(int(x),int(y))
+        def _last_control_name(self):
+            try:
+                return str(self.click_record[-1]) if self.click_record else ''
+            except Exception:
+                return ''
+        def click_adb(self,x,y):
+            check()
+            ix,iy=int(x),int(y)
+            from .touch_trace import record_touch
+            record_touch('click',control=self._last_control_name(),x=ix,y=iy)
+            host.tap(ix,iy)
         click_minitouch=click_adb;click_uiautomator2=click_adb;click_window_message=click_adb
         def long_click_adb(self,x,y,duration):
-            check();host.pressAndDrag(int(x),int(y),int(x),int(y),int(float(duration)*1000),1)
+            check()
+            ix,iy,dur=int(x),int(y),int(float(duration)*1000)
+            from .touch_trace import record_touch
+            record_touch('long_click',control=self._last_control_name(),x=ix,y=iy,durationMs=dur)
+            host.pressAndDrag(ix,iy,ix,iy,dur,1)
         long_click_minitouch=long_click_adb;long_click_uiautomator2=long_click_adb;long_click_scrcpy=long_click_adb;long_click_window_message=long_click_adb
         def swipe_adb(self,p1,p2,duration=.3):
-            check();host.swipe(int(p1[0]),int(p1[1]),int(p2[0]),int(p2[1]),int(float(duration)*1000))
+            check()
+            x1,y1,x2,y2,dur=int(p1[0]),int(p1[1]),int(p2[0]),int(p2[1]),int(float(duration)*1000)
+            from .touch_trace import record_touch
+            record_touch('swipe',control=self._last_control_name(),x1=x1,y1=y1,x2=x2,y2=y2,durationMs=dur)
+            host.swipe(x1,y1,x2,y2,dur)
         swipe_minitouch=swipe_adb;swipe_uiautomator2=swipe_adb;swipe_scrcpy=swipe_adb;swipe_window_message=swipe_adb
         def press_and_drag(self,p1,p2,hold_duration=None,swipe_duration=None,**kwargs):
-            self.handle_control_check(kwargs.get('name','Press_and_Drag'));check()
+            ctrl_name=kwargs.get('name','Press_and_Drag')
+            self.handle_control_check(ctrl_name);check()
             hold=utils.ensure_time(hold_duration if hold_duration is not None else .65)
             duration=utils.ensure_time(swipe_duration if swipe_duration is not None else .5)
-            host.pressAndDrag(int(p1[0]),int(p1[1]),int(p2[0]),int(p2[1]),int(hold*1000),int(duration*1000))
+            x1,y1,x2,y2,h_ms,d_ms=int(p1[0]),int(p1[1]),int(p2[0]),int(p2[1]),int(hold*1000),int(duration*1000)
+            from .touch_trace import record_touch
+            record_touch('drag',control=str(ctrl_name),x1=x1,y1=y1,x2=x2,y2=y2,holdMs=h_ms,durationMs=d_ms)
+            host.pressAndDrag(x1,y1,x2,y2,h_ms,d_ms)
             self.invalidate_image_batch_cache()
         def drag(self,p1,p2,swipe_duration=.5,**kwargs):return self.press_and_drag(p1,p2,swipe_duration=swipe_duration,**kwargs)
         def multi_click(self,button,n,interval=(.1,.2)):
@@ -162,7 +184,11 @@ def install(root,host,check):
             scope=dict(vars(utils));scope.update(np=np)
             exec(compile(ast.Module(body=[node],type_ignores=[]),'oas-smooth-path','exec'),scope)
             path=scope['smooth_path'](points)
-            check();host.drawPath(json.dumps([[int(x),int(y)] for x,y in path]),max(1,int(float(interval)*1000)))
+            pts=[[int(x),int(y)] for x,y in path]
+            iv_ms=max(1,int(float(interval)*1000))
+            from .touch_trace import record_touch
+            record_touch('path',control=self._last_control_name(),points=pts,intervalMs=iv_ms)
+            check();host.drawPath(json.dumps(pts),iv_ms)
             self.invalidate_image_batch_cache()
         def adb_command(self,args,**kwargs):
             check()

@@ -422,7 +422,7 @@ private fun OasxGroupCard(
                 Modifier
                     .fillMaxWidth()
                     .clickable { expanded = !expanded }
-                    .padding(horizontal = 14.dp, vertical = 12.dp),
+                    .padding(horizontal = 12.dp, vertical = 10.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
@@ -445,8 +445,8 @@ private fun OasxGroupCard(
                     color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.7f)
                 )
                 Column(
-                    Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 10.dp),
-                    verticalArrangement = Arrangement.spacedBy(10.dp)
+                    Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     memberKeys.forEach { memberKey ->
                         val propSchema = properties.getJSONObject(memberKey)
@@ -568,6 +568,7 @@ private fun OasxSchemaField(
             OasxArgumentLayout(
                 title = model.label(name),
                 description = descriptionOf(model, resolved),
+                inline = true,
                 control = {
                     Text(
                         model.label(resolved.get("const").toString()),
@@ -743,10 +744,27 @@ private fun OasxSchemaField(
     val titleText = if(name.isNotEmpty()) model.label(name) else ""
     val descText = descriptionOf(model, resolved)
     val enumOptions = resolved.optJSONArray("enum")
+    val isDateTime = resolved.optString("format") == "date-time" || name == "next_run"
+    val isPassword = name.lowercase().matches(Regex(".*(password|token|secret).*"))
+    val isMultiLine = type == "multi_line"
+    val isLongDescription = descText != null && descText.length > 40
+
+    val inline: Boolean
+    val controlWeight: Float?
+    when {
+        enumOptions != null -> { inline = true; controlWeight = 0.95f }
+        type == "boolean" -> { inline = true; controlWeight = null }
+        isDateTime -> { inline = true; controlWeight = 1.55f }
+        type == "integer" || type == "number" -> { inline = true; controlWeight = 0.72f }
+        isMultiLine || isPassword || isLongDescription -> { inline = false; controlWeight = null }
+        else -> { inline = true; controlWeight = 1.0f }
+    }
 
     OasxArgumentLayout(
         title = titleText,
         description = descText,
+        inline = inline,
+        controlWeight = controlWeight,
         control = {
             when {
                 enumOptions != null -> {
@@ -774,12 +792,12 @@ private fun OasxSchemaField(
                     )
                 }
                 type == "boolean" -> {
-                    Checkbox(
+                    Switch(
                         checked = liveValue == true,
                         onCheckedChange = { checked -> onUpdate(checked) }
                     )
                 }
-                resolved.optString("format") == "date-time" || name == "next_run" -> {
+                isDateTime -> {
                     OasxDateTimeInput(
                         value = liveValue?.toString().orEmpty(),
                         onUpdate = onUpdate
@@ -789,8 +807,6 @@ private fun OasxSchemaField(
                     val initialText = if(liveValue == null || liveValue == JSONObject.NULL) "" else liveValue.toString()
                     var text by remember(path, version) { mutableStateOf(initialText) }
                     var inputError by remember(path, version) { mutableStateOf<String?>(null) }
-                    val isPassword = name.lowercase().matches(Regex(".*(password|token|secret).*"))
-                    val isMultiLine = type == "multi_line"
                     val keyboardType = when(type) {
                         "integer", "number" -> KeyboardType.Number
                         else -> KeyboardType.Text
@@ -835,13 +851,14 @@ private fun OasxSchemaField(
 private fun OasxArgumentLayout(
     title: String,
     description: String?,
-    control: @Composable () -> Unit
+    control: @Composable () -> Unit,
+    inline: Boolean = false,
+    controlWeight: Float? = null
 ) {
-    val landscape = LocalConfiguration.current.orientation == Configuration.ORIENTATION_LANDSCAPE
-    if(landscape && title.isNotEmpty()) {
+    if(inline && title.isNotEmpty()) {
         Row(
-            Modifier.fillMaxWidth().padding(bottom = 4.dp),
-            verticalAlignment = Alignment.Top
+            Modifier.fillMaxWidth().padding(vertical = 2.dp),
+            verticalAlignment = Alignment.CenterVertically
         ) {
             Column(Modifier.weight(1f)) {
                 Text(title, style = MaterialTheme.typography.bodyMedium)
@@ -849,24 +866,49 @@ private fun OasxArgumentLayout(
                     Text(
                         description,
                         style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.padding(top = 4.dp)
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
             }
             Spacer(Modifier.width(12.dp))
-            Box(Modifier.weight(1f)) { control() }
+            if(controlWeight != null) {
+                Box(Modifier.weight(controlWeight)) { control() }
+            } else {
+                Box(contentAlignment = Alignment.CenterEnd) { control() }
+            }
         }
     } else {
-        Column(
-            Modifier.fillMaxWidth().padding(bottom = 4.dp),
-            verticalArrangement = Arrangement.spacedBy(4.dp)
-        ) {
-            if(title.isNotEmpty()) Text(title, style = MaterialTheme.typography.bodyMedium)
-            if(!description.isNullOrBlank()) {
-                Text(description, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        val landscape = LocalConfiguration.current.orientation == Configuration.ORIENTATION_LANDSCAPE
+        if(landscape && title.isNotEmpty()) {
+            Row(
+                Modifier.fillMaxWidth().padding(bottom = 4.dp),
+                verticalAlignment = Alignment.Top
+            ) {
+                Column(Modifier.weight(1f)) {
+                    Text(title, style = MaterialTheme.typography.bodyMedium)
+                    if(!description.isNullOrBlank()) {
+                        Text(
+                            description,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.padding(top = 4.dp)
+                        )
+                    }
+                }
+                Spacer(Modifier.width(12.dp))
+                Box(Modifier.weight(1f)) { control() }
             }
-            control()
+        } else {
+            Column(
+                Modifier.fillMaxWidth().padding(bottom = 4.dp),
+                verticalArrangement = Arrangement.spacedBy(4.dp)
+            ) {
+                if(title.isNotEmpty()) Text(title, style = MaterialTheme.typography.bodyMedium)
+                if(!description.isNullOrBlank()) {
+                    Text(description, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+                control()
+            }
         }
     }
 }
@@ -921,6 +963,7 @@ private fun OasxDateTimeInput(value: String, onUpdate: (Any) -> Unit) {
         value = text,
         onValueChange = { text = it; onUpdate(it) },
         singleLine = true,
+        textStyle = MaterialTheme.typography.bodySmall,
         shape = RoundedCornerShape(8.dp),
         trailingIcon = {
             IconButton(onClick = { showPicker = true }) {

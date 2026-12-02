@@ -741,7 +741,7 @@ public final class DeviceBridge extends IDeviceBridge.Stub {
                     send(input,inject,setDisplay,down,MotionEvent.ACTION_MOVE,coordinates[i],coordinates[i+1]);last=i;
                 }
                 send(input,inject,setDisplay,down,MotionEvent.ACTION_UP,coordinates[last],coordinates[last+1]);pressed=false;
-            }finally{if(pressed)send(input,inject,setDisplay,down,MotionEvent.ACTION_CANCEL,coordinates[last],coordinates[last+1]);}
+            }finally{if(pressed){try{send(input,inject,setDisplay,down,MotionEvent.ACTION_CANCEL,coordinates[last],coordinates[last+1]);}catch(Throwable ignored){}}}
             return null;
         });
     }
@@ -899,15 +899,39 @@ public final class DeviceBridge extends IDeviceBridge.Stub {
         coords.size = 0.05f + touchRng.nextFloat() * 0.06f;
         coords.touchMajor = major;
         coords.touchMinor = major * (0.72f + touchRng.nextFloat() * 0.16f);
-        MotionEvent event = MotionEvent.obtain(
-            down, SystemClock.uptimeMillis(), action,
-            1, new MotionEvent.PointerProperties[]{props}, new MotionEvent.PointerCoords[]{coords},
-            0, 0, 1.0f, 1.0f, 0, 0, InputDevice.SOURCE_TOUCHSCREEN, 0
-        );
-        try {
-            setDisplay.invoke(event, displayId);
-            if (!Boolean.TRUE.equals(inject.invoke(input, event, 2))) throw new IllegalStateException("系统拒绝触控，请检查 USB 调试安全设置");
-        } finally { event.recycle(); }
+        if (action == MotionEvent.ACTION_MOVE) {
+            MotionEvent event = MotionEvent.obtain(
+                down, SystemClock.uptimeMillis(), action,
+                1, new MotionEvent.PointerProperties[]{props}, new MotionEvent.PointerCoords[]{coords},
+                0, 0, 1.0f, 1.0f, 0, 0, InputDevice.SOURCE_TOUCHSCREEN, 0
+            );
+            try {
+                setDisplay.invoke(event, displayId);
+                inject.invoke(input, event, 0);
+            } finally { event.recycle(); }
+            return;
+        }
+        int[] backoffMs = {0, 80, 160, 0};
+        int[] modes = {2, 2, 2, 0};
+        boolean ok = false;
+        for (int attempt = 0; attempt < modes.length; attempt++) {
+            if (backoffMs[attempt] > 0) SystemClock.sleep(backoffMs[attempt]);
+            long now = SystemClock.uptimeMillis();
+            long downTime = (action == MotionEvent.ACTION_DOWN && attempt > 0) ? now : down;
+            MotionEvent event = MotionEvent.obtain(
+                downTime, now, action,
+                1, new MotionEvent.PointerProperties[]{props}, new MotionEvent.PointerCoords[]{coords},
+                0, 0, 1.0f, 1.0f, 0, 0, InputDevice.SOURCE_TOUCHSCREEN, 0
+            );
+            try {
+                setDisplay.invoke(event, displayId);
+                ok = Boolean.TRUE.equals(inject.invoke(input, event, modes[attempt]));
+            } finally { event.recycle(); }
+            if (ok) break;
+        }
+        if (!ok) {
+            throw new IllegalStateException("系统拒绝触控，请检查 USB 调试安全设置");
+        }
     }
 
     @Override public void spawnShellBridge(String apkPath, String token) {

@@ -973,6 +973,9 @@ def run(name,host=None,preset=None):
     cooperation=None
     device=None
     settings=None
+    touch_sess=None
+    run_status='unknown'
+    run_detail=''
     trace_count=0
     def trace(frame,event,arg):
         nonlocal trace_count
@@ -984,6 +987,13 @@ def run(name,host=None,preset=None):
             settings=config();settings.task=types.SimpleNamespace(command=name)
             settings.model.script.device.package_name=str(_host.gamePackage())
             settings.save()
+        try:
+            from .touch_trace import start_session as _start_touch_session
+            from .task_titles import TITLES as _TASK_TITLES
+            touch_dir=(_error_mirror_dir.parent/'touch-logs') if _error_mirror_dir is not None else (_root/'log'/'touch-logs')
+            touch_sess=_start_touch_session(touch_dir,settings.config_name,name,_TASK_TITLES.get(name,name))
+        except Exception:
+            touch_sess=None
         from module.cooperation import Cooperation
         cooperation=Cooperation(settings.config_name);cooperation.start();cooperation.publish(name)
         settings.cooperation_runtime=cooperation
@@ -1016,21 +1026,30 @@ def run(name,host=None,preset=None):
             logger.info(f'{name} task ended')
         check()
         status='failed' if _last_outcome is False or result is False else 'finished'
-        return json.dumps(dict(task=name,status=status,detail='任务流程已结束，真实效果请核对游戏',runtimeOutcome=getattr(settings,'task_runtime_outcome',None)),ensure_ascii=False,default=str)
+        run_status=status;run_detail='任务流程已结束，真实效果请核对游戏'
+        return json.dumps(dict(task=name,status=status,detail=run_detail,runtimeOutcome=getattr(settings,'task_runtime_outcome',None)),ensure_ascii=False,default=str)
     except Cancelled as error:
+        run_status='cancelled';run_detail=str(error)
         try: logger.info(f'{name} cancelled')
         except Exception: pass
-        return json.dumps(dict(task=name,status='cancelled',detail=str(error)),ensure_ascii=False)
+        return json.dumps(dict(task=name,status='cancelled',detail=run_detail),ensure_ascii=False)
     except GameNotRunningError as error:
-        return json.dumps(dict(task=name,status='game_not_running',detail=str(error)),ensure_ascii=False)
+        run_status='game_not_running';run_detail=str(error)
+        return json.dumps(dict(task=name,status='game_not_running',detail=run_detail),ensure_ascii=False)
     except Exception as error:
+        run_status='failed';run_detail=str(error)
         try: logger.error(f'{name} failed: {error}')
         except Exception: pass
         tb=traceback.format_exc()
         error_id=_save_error_snapshot(name,str(error),tb,device=device,settings=settings)
-        return json.dumps(dict(task=name,status='failed',detail=str(error),traceback=tb,errorId=error_id),ensure_ascii=False)
+        return json.dumps(dict(task=name,status='failed',detail=run_detail,traceback=tb,errorId=error_id),ensure_ascii=False)
     finally:
         sys.settrace(None)
+        try:
+            from .touch_trace import finish_session as _finish_touch_session
+            _finish_touch_session(touch_sess,status=run_status,detail=run_detail)
+        except Exception:
+            pass
         with _config_lock:_active=False;_running_task=None
         _notify_state()
         if cooperation is not None:cooperation.close()

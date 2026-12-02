@@ -1,5 +1,5 @@
 {
-  "runtimeVersion": "1.0.5.13",
+  "runtimeVersion": "1.0.5.14",
   "tasks": [
     "AbyssShadows",
     "ActivityShikigami",
@@ -66,13 +66,13 @@
     "WeeklyTrifles"
   ],
   "taskCount": 63,
-  "fileCount": 4196,
-  "unpackedBytes": 75813520,
+  "fileCount": 4199,
+  "unpackedBytes": 75869400,
   "portabilityEdits": {
     "tasks/Component/SwitchAccount/switch_account.py": "from adbutils import device",
     "tasks/Quiz/script_task.py": "from module.device.screenshot import Screenshot"
   },
-  "archiveSha256": "d1a5f5b29fbd1aa9897b0706f877216477ec1173b7475a6a47479eaf7ac5d1b4",
+  "archiveSha256": "6cc48b9a00669943cc6a7131ef85b8e9d9d4f3128bddefc2e168c6a6855a3225",
   "thirdPartyImports": [
     "Crypto",
     "PIL",
@@ -18091,13 +18091,13 @@
     },
     {
       "path": "tasks/RichMan/assets.py",
-      "size": 29123,
-      "sha256": "31ed1c9c30995157953a698b26c8f8e39db6a449251ffb345c1657cc798fdf88"
+      "size": 29612,
+      "sha256": "a7919025eab5b207498c9e47aff5d88373635d1115172aa59e9ac471cbea4e32"
     },
     {
       "path": "tasks/RichMan/config.py",
-      "size": 5953,
-      "sha256": "d1a856ad0eb09d12ee1ea6ba4327804d87a2bbb6d76cf2bbc02d1f402dfa7876"
+      "size": 6468,
+      "sha256": "f154cc53dc3450a22c8aedb3818a02cc341906e26eb07e4e0176560635b0c2b0"
     },
     {
       "path": "tasks/RichMan/guild/guild_guild_blue.png",
@@ -18108,6 +18108,11 @@
       "path": "tasks/RichMan/guild/guild_guild_check_scrap.png",
       "size": 14713,
       "sha256": "54dbfe97fd6ecf8803b92e61e61ac0ea0d0f755b4eb68f264a89758554bd6d87"
+    },
+    {
+      "path": "tasks/RichMan/guild/guild_guild_exp.png",
+      "size": 16292,
+      "sha256": "145f73ce5c202766868a9685606b6bb3dac426b8b0ea36007efc3ee851c927f5"
     },
     {
       "path": "tasks/RichMan/guild/guild_guild_honor_gift.png",
@@ -18130,9 +18135,19 @@
       "sha256": "d35fac22e3a936558d7663ce62b4711d36cb60c65603547f22f92ebf5f47b3d1"
     },
     {
+      "path": "tasks/RichMan/guild/guild_guild_souls.png",
+      "size": 16394,
+      "sha256": "e5f27c44fc1442a38fd713e5fc4a4f1d03660b268d52bd0264aacef18cf21b8e"
+    },
+    {
       "path": "tasks/RichMan/guild/guild_guild_store.png",
       "size": 54125,
       "sha256": "59b2828874b4f3d858bf0ca8dd741d1371ffc22cecf554b5cc0d9a542ae88719"
+    },
+    {
+      "path": "tasks/RichMan/guild/guild_guild_white.png",
+      "size": 16283,
+      "sha256": "56957e8b326a1e5d37021fb764a78373ef03c845421358e87b41eed62108ecb8"
     },
     {
       "path": "tasks/RichMan/guild/guild_rm_check_guild_store.png",
@@ -18141,8 +18156,8 @@
     },
     {
       "path": "tasks/RichMan/guild/image.json",
-      "size": 2213,
-      "sha256": "261e21633e2899f62bff6f5a634cd5bef879fd33739425311c86772c182671ac"
+      "size": 2939,
+      "sha256": "efaac734fdd1583b3e4bda19669d1244731c8d13dda5df4b879f9bca2a5f8e1c"
     },
     {
       "path": "tasks/RichMan/guild/ocr.json",
@@ -18152,12 +18167,12 @@
     {
       "path": "tasks/RichMan/guild/swipe.json",
       "size": 163,
-      "sha256": "a50fb6a447c1ff38e32a7f255c08af20b0d1eb153ccc9a9630cca8f1ebbe6ccc"
+      "sha256": "0cb7e7a2064432a4eba2f69827ad20644f49e03ba6b02d17146f00fd090dbb50"
     },
     {
       "path": "tasks/RichMan/guild.py",
-      "size": 5179,
-      "sha256": "a57f13cbdf3243c891963fb03d01a7b5b93fe6b556e3d42a71168926d9aaaa98"
+      "size": 10226,
+      "sha256": "999388ab027391f2fc5332118e85fc143154ece1027bf6ea2d6c290244b6bdaa"
     },
     {
       "path": "tasks/RichMan/mall/bondlings/bondlings_bl_buy_high.png",
@@ -18306,8 +18321,8 @@
     },
     {
       "path": "tasks/RichMan/mall/honor.py",
-      "size": 3578,
-      "sha256": "57ca4250f4ed435f4f4283da71ac9eb6cee1e82138a8e82d806f4241017d73be"
+      "size": 3659,
+      "sha256": "c2345eecee7f5ab69cb589f14d46c4e37199cea9f1d777732b8f59f3bf110ffc"
     },
     {
       "path": "tasks/RichMan/mall/mall.py",
@@ -18616,8 +18631,8 @@
     },
     {
       "path": "tasks/RichMan/mall/scales.py",
-      "size": 13782,
-      "sha256": "ebe8afe89c110d1e35748c63781d819bdd197170c44627c7e5fbfec4ffd2e3fe"
+      "size": 13738,
+      "sha256": "bc51e60d923736afe1b86ff5ec4e13041e638279e9b2187c39e06c8c13b95a4c"
     },
     {
       "path": "tasks/RichMan/mall/special/image.json",
@@ -18666,8 +18681,8 @@
     },
     {
       "path": "tasks/RichMan/script_task.py",
-      "size": 1197,
-      "sha256": "443fbeaf878be056fa36934a523f8636d241402e4ecbcd92838d8c7491bf50dc"
+      "size": 1294,
+      "sha256": "92daab2a3e54d4326eb348464055a03da9bcb4b80019631e7d2da16b55bef1df"
     },
     {
       "path": "tasks/RichMan/shrine/image.json",
