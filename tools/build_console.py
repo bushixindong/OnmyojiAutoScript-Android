@@ -323,6 +323,97 @@ def _start_annotator_server() -> tuple[bool, str]:
     return False, f"等待端口 {port} 就绪超时"
 
 
+_CAPTURE_LOCK = threading.Lock()
+_CAPTURE_PROC: subprocess.Popen | None = None
+
+
+def _sanitize_capture_name(text: str, fallback: str = "PureBuddhaRealm") -> str:
+    clean = re.sub(r'[<>:"/\\|?*\x00-\x1f]+', "_", (text or "").strip()).strip(" ._")
+    return clean[:64] or fallback
+
+
+def _capture_dir(task_name: str) -> Path:
+    safe = _sanitize_capture_name(task_name)
+    root = (Path(DEFAULT_ENGINE_DIR) / "log" / "captures" / safe).resolve()
+    root.mkdir(parents=True, exist_ok=True)
+    return root
+
+
+def _ensure_capture_worker() -> subprocess.Popen:
+    global _CAPTURE_PROC
+    if _CAPTURE_PROC is not None and _CAPTURE_PROC.poll() is None:
+        return _CAPTURE_PROC
+    engine_dir = Path(DEFAULT_ENGINE_DIR)
+    py_exe = engine_dir / "toolkit" / "python.exe"
+    worker_py = Path(__file__).resolve().parent / "capture_worker.py"
+    if not py_exe.is_file() or not worker_py.is_file():
+        raise RuntimeError(f"缺少采集依赖：{py_exe} / {worker_py}")
+    env = os.environ.copy()
+    env["OASA_ENGINE_DIR"] = str(engine_dir)
+    flags = subprocess.CREATE_NO_WINDOW if os.name == "nt" else 0
+    proc = subprocess.Popen(
+        [str(py_exe), str(worker_py)],
+        cwd=str(engine_dir),
+        env=env,
+        stdin=subprocess.PIPE,
+        stdout=subprocess.PIPE,
+        stderr=subprocess.DEVNULL,
+        text=True,
+        encoding="utf-8",
+        bufsize=1,
+        creationflags=flags,
+    )
+    ready_line = proc.stdout.readline() if proc.stdout else ""
+    if not ready_line:
+        raise RuntimeError("采集子进程启动失败（未收到 ready 信号）")
+    _CAPTURE_PROC = proc
+    return proc
+
+
+def _capture_rpc(payload: dict) -> dict:
+    global _CAPTURE_PROC
+    with _CAPTURE_LOCK:
+        for attempt in range(2):
+            try:
+                proc = _ensure_capture_worker()
+                assert proc.stdin is not None and proc.stdout is not None
+                proc.stdin.write(json.dumps(payload, ensure_ascii=False) + "\n")
+                proc.stdin.flush()
+                line = proc.stdout.readline()
+                if not line:
+                    raise RuntimeError("capture worker closed")
+                return json.loads(line)
+            except Exception as exc:
+                if _CAPTURE_PROC is not None:
+                    try:
+                        _CAPTURE_PROC.kill()
+                    except Exception:
+                        pass
+                    _CAPTURE_PROC = None
+                if attempt == 1:
+                    return {"ok": False, "error": str(exc)}
+    return {"ok": False, "error": "unreachable"}
+
+
+def _read_capture_index(cdir: Path) -> list[dict]:
+    idx_file = cdir / "index.json"
+    if idx_file.is_file():
+        try:
+            data = json.loads(idx_file.read_text(encoding="utf-8", errors="replace"))
+            if isinstance(data, list):
+                return [item for item in data if (cdir / str(item.get("file", ""))).is_file()]
+        except Exception:
+            pass
+    items = []
+    for p in sorted(cdir.glob("*.png")):
+        items.append({"file": p.name, "label": p.stem, "width": 1280, "height": 720, "time": ""})
+    return items
+
+
+def _write_capture_index(cdir: Path, items: list[dict]) -> None:
+    (cdir / "index.json").write_text(json.dumps(items, ensure_ascii=False, indent=2), encoding="utf-8")
+
+
 def list_touch_logs() -> list[dict]:
     """扫描本地触控日志缓存，按 mtime 倒序返回摘要列表。"""
     items: list[dict] = []
@@ -798,6 +889,11 @@ HTML_PAGE = r"""<!doctype html>
   .annotator-shell{border:1px solid var(--border);border-radius:10px;overflow:hidden;background:var(--surface-2);height:calc(100vh - 190px);min-height:620px;position:relative}
   .annotator-frame{width:100%;height:100%;border:0;display:block;background:#0b1120}
   .annotator-empty{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:24px;text-align:center;color:var(--muted)}
+  .cap-layout{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:14px;align-items:start}
+  .cap-stage{position:relative;width:100%;max-height:calc(100vh - 270px);aspect-ratio:16/9;border-radius:10px;overflow:hidden;border:1px solid var(--border);background:#0b1120;display:flex;align-items:center;justify-content:center;margin:0 auto}
+  .cap-stage img{width:100%;height:100%;object-fit:contain;image-rendering:auto}
+  .cap-controls{display:grid;grid-template-columns:150px minmax(0,1fr) auto;gap:8px;align-items:center}
+  @media(max-width:1100px){.cap-layout{grid-template-columns:1fr}.cap-controls{grid-template-columns:1fr}}
   .ln-err{color:#f87171}
   .ln-ok{color:#4ade80;font-weight:600}
   .ln-task{color:#38bdf8}
@@ -1000,6 +1096,7 @@ HTML_PAGE = r"""<!doctype html>
     <button class="tab-btn" data-tab="phone"><svg class="ico"><use href="#i-phone"/></svg>手机日志<span class="tab-badge" id="badgePhone">0</span></button>
     <button class="tab-btn" data-tab="touch"><svg class="ico"><use href="#i-touch"/></svg>触控热力<span class="tab-badge" id="badgeTouch">0</span></button>
     <button class="tab-btn" data-tab="annotator"><svg class="ico"><use href="#i-package"/></svg>素材标注</button>
+    <button class="tab-btn" data-tab="capture"><svg class="ico"><use href="#i-touch"/></svg>快速采集</button>
   </nav>
 
   <div class="top-actions">
@@ -1211,6 +1308,64 @@ HTML_PAGE = r"""<!doctype html>
       </div>
     </div>
   </section>
+
+  <!-- ============ 快速采集 ============ -->
+  <section class="tab-panel" data-tab="capture">
+    <div class="cap-layout">
+      <div style="display:flex;flex-direction:column;gap:14px;min-width:0">
+        <div class="card" style="display:flex;flex-direction:column;gap:10px">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap">
+            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+              <h2 class="card-title"><svg class="ico"><use href="#i-touch"/></svg>边玩边采（MuMu 实时帧）</h2>
+              <span class="badge b-idle" id="capResBadge">未启动预览</span>
+            </div>
+            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+              <label class="chk" style="margin:0"><input type="checkbox" id="capLiveToggle" checked /> 实时预览</label>
+              <button class="btn btn-sm btn-ghost" id="btnCapRefresh">刷新列表</button>
+              <button class="btn btn-sm btn-ghost" id="btnCapCopyDir">复制归档路径</button>
+            </div>
+          </div>
+          <div class="cap-stage">
+            <img id="capPreviewImg" alt="模拟器实时画面" style="display:none" />
+            <div id="capPreviewHint" class="hint" style="padding:16px;text-align:center">正在连接 MuMu 实时画面…</div>
+          </div>
+          <div class="cap-controls">
+            <input type="text" id="capTaskName" value="PureBuddhaRealm" placeholder="任务目录名" title="归档子目录名（如 PureBuddhaRealm）" />
+            <input type="text" id="capLabelInput" value="入口_开始挑战" placeholder="当前界面标签（如 商店_刷新）" />
+            <button class="btn btn-primary" id="btnCapSnap" style="white-space:nowrap">抓当前帧 (Space)</button>
+          </div>
+          <div class="hint" id="capDirHint">归档目录：加载中…（按空格键 Space 秒抓当前帧并跳下一项）</div>
+        </div>
+
+        <div class="card">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px;flex-wrap:wrap">
+            <h2 class="card-title">已采截图归档 <span class="badge b-idle" id="capCountBadge">0 张</span></h2>
+            <span class="hint">标准 1280×720 无损 PNG，采完发归档路径给 AI 批量适配</span>
+          </div>
+          <div id="capGallery" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:10px"></div>
+        </div>
+      </div>
+
+      <div class="card" style="display:flex;flex-direction:column;gap:10px;position:sticky;top:70px">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap">
+          <h2 class="card-title">采集清单模板</h2>
+          <span class="badge b-idle" id="capProgressBadge">0 / 12</span>
+        </div>
+        <select id="capTemplateSelect" style="width:100%;font-size:12.5px;padding:6px 10px">
+          <option value="free">自由采集（通用）</option>
+          <option value="activity">副本 / 活动通用</option>
+          <option value="daily">日常 / UI 导航通用</option>
+          <option value="sixrealms" selected>六道之门新副本</option>
+        </select>
+        <div class="hint">点击任意项填入标签；抓图后自动打勾并跳下一项。</div>
+        <div id="capChecklist" style="display:flex;flex-direction:column;gap:6px;max-height:calc(100vh - 300px);overflow-y:auto;padding-right:2px"></div>
+        <div style="display:flex;gap:6px">
+          <input type="text" id="capAddStepInput" placeholder="新增自定义标签，回车添加" style="flex:1;font-size:12px" />
+          <button class="btn btn-sm btn-ghost" id="btnCapAddStep" type="button">+ 添加</button>
+        </div>
+      </div>
+    </div>
+  </section>
 </div>
 
 <div class="toast-wrap" id="toastWrap"></div>
@@ -1345,6 +1500,7 @@ function switchTab(name){
   prefs.tab = name;
   try{ localStorage.setItem(LS_KEY, JSON.stringify(prefs)); }catch(e){}
   if(name==='annotator') checkAnnotatorStatus(false);
+  if(name==='capture') enterCaptureTab(); else leaveCaptureTab();
   window.scrollTo({top:0,behavior:'smooth'});
 }
 
@@ -2207,6 +2363,257 @@ function applyPreset(key){
 }
 
 /* ---------- 事件绑定 ---------- */
+var CAP_TEMPLATES = {
+  free: [],
+  activity: [
+    '入口_活动图标',
+    '主界面_玩法选择',
+    '挑战界面_开战按钮',
+    '阵容_锁定与预设',
+    '战斗中_特殊按钮',
+    '结算_胜利领奖',
+    '结算_失败或退出',
+    '弹窗_确认与取消',
+    '商店_兑换界面'
+  ],
+  daily: [
+    '入口_导航图标',
+    '主界面_特征标识',
+    '操作页_核心按钮',
+    '领奖_奖励弹窗',
+    '弹窗_二次确认',
+    '完成态_无可领标记'
+  ],
+  sixrealms: [
+    '入口_开始挑战',
+    '开局准备_确认与初始技能',
+    '主界面_选岛与回合数',
+    '宁息商店_刷新与目标技能',
+    '神秘之屿_仿造或转换',
+    '混沌之屿_精英怪',
+    '混沌之屿_宝箱退出',
+    '特色岛_事件界面',
+    '鏖战之屿_普通怪',
+    '挑战准备页_锁阵容与开战',
+    '战后选技能_技能与刷新',
+    'BOSS战_挑战与结算'
+  ]
+};
+var CAP_CHECKLIST = CAP_TEMPLATES.sixrealms.slice();
+var capState = { timer: null, inflight: false, items: [], dir: '', activeIdx: 0 };
+
+function applyCapTemplate(key){
+  var base = CAP_TEMPLATES[key] || [];
+  CAP_CHECKLIST = base.slice();
+  capState.activeIdx = 0;
+  if($('capLabelInput')){
+    $('capLabelInput').value = CAP_CHECKLIST.length ? CAP_CHECKLIST[0] : '';
+  }
+  renderCapChecklist();
+}
+
+function addCapCustomStep(){
+  var inp = $('capAddStepInput');
+  var val = (inp && inp.value || '').trim();
+  if(!val) return;
+  if(CAP_CHECKLIST.indexOf(val) < 0) CAP_CHECKLIST.push(val);
+  capState.activeIdx = CAP_CHECKLIST.indexOf(val);
+  if($('capLabelInput')) $('capLabelInput').value = val;
+  if(inp) inp.value = '';
+  renderCapChecklist();
+}
+
+function getCapTask(){
+  var v = ($('capTaskName') && $('capTaskName').value || '').trim();
+  return v || 'PureBuddhaRealm';
+}
+
+function renderCapChecklist(){
+  var box = $('capChecklist');
+  if(!box) return;
+  var doneCount = 0;
+  box.innerHTML = CAP_CHECKLIST.map(function(label, idx){
+    var done = capState.items.some(function(it){ return String(it.label||'') === label; });
+    if(done) doneCount++;
+    var active = idx === capState.activeIdx;
+    return '<button type="button" class="btn btn-sm ' + (active ? 'btn-primary' : 'btn-ghost') +
+      '" data-cap-idx="'+idx+'" style="justify-content:space-between;width:100%;text-align:left;padding:7px 10px">' +
+      '<span>' + (done ? '✅ ' : '⬜ ') + (idx+1) + '. ' + esc(label) + '</span>' +
+      '<span style="opacity:.7;font-size:11px">' + (done ? '已采' : (active ? '当前' : '选择')) + '</span></button>';
+  }).join('');
+  if($('capProgressBadge')) $('capProgressBadge').textContent = doneCount + ' / ' + CAP_CHECKLIST.length;
+  box.querySelectorAll('[data-cap-idx]').forEach(function(btn){
+    btn.onclick = function(){
+      var i = parseInt(btn.getAttribute('data-cap-idx'), 10) || 0;
+      capState.activeIdx = i;
+      if($('capLabelInput')) $('capLabelInput').value = CAP_CHECKLIST[i] || '';
+      renderCapChecklist();
+    };
+  });
+}
+
+function renderCapGallery(){
+  var box = $('capGallery');
+  if(!box) return;
+  var task = encodeURIComponent(getCapTask());
+  if($('capCountBadge')) $('capCountBadge').textContent = capState.items.length + ' 张';
+  if($('capDirHint')) $('capDirHint').textContent = '归档目录：' + (capState.dir || '（未加载）') + '（按空格键 Space 秒抓当前帧并跳下一项）';
+  if(!capState.items.length){
+    box.innerHTML = '<div class="hint" style="grid-column:1/-1;padding:12px 0">暂无已采截图。打开模拟器进游戏后，点击「抓当前帧」或按空格键 Space 即可开始采集。</div>';
+    return;
+  }
+  box.innerHTML = capState.items.map(function(it){
+    var okSize = (it.width === 1280 && it.height === 720);
+    var src = '/api/capture/image?task=' + task + '&file=' + encodeURIComponent(it.file);
+    return '<div style="border:1px solid var(--border);border-radius:10px;overflow:hidden;background:var(--surface-2);display:flex;flex-direction:column">' +
+      '<a href="'+src+'" target="_blank" style="display:block;aspect-ratio:16/9;background:#0b1120">' +
+        '<img src="'+src+'" style="width:100%;height:100%;object-fit:contain;display:block" loading="lazy" />' +
+      '</a>' +
+      '<div style="padding:8px;display:flex;align-items:center;justify-content:space-between;gap:6px">' +
+        '<div style="min-width:0">' +
+          '<div style="font-size:12px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis" title="'+esc(it.file)+'">'+esc(it.label||it.file)+'</div>' +
+          '<div style="font-size:11px;color:'+(okSize?'var(--ok)':'var(--warn)')+'">'+(it.width||0)+'×'+(it.height||0)+(it.time?' · '+esc(it.time):'')+'</div>' +
+        '</div>' +
+        '<button type="button" class="btn btn-sm btn-ghost" data-cap-del="'+esc(it.file)+'" style="padding:3px 7px;font-size:11px">删</button>' +
+      '</div>' +
+    '</div>';
+  }).join('');
+  box.querySelectorAll('[data-cap-del]').forEach(function(btn){
+    btn.onclick = function(){ deleteCaptureFile(btn.getAttribute('data-cap-del')); };
+  });
+}
+
+async function refreshCaptureList(){
+  try{
+    var r = await fetch('/api/capture/list?task=' + encodeURIComponent(getCapTask()));
+    var d = await r.json();
+    if(d && d.ok){
+      capState.items = d.items || [];
+      capState.dir = d.dir || '';
+      renderCapChecklist();
+      renderCapGallery();
+    }
+  }catch(e){}
+}
+
+async function pollCaptureFrame(){
+  if(capState.inflight) return;
+  if(!$('capLiveToggle') || !$('capLiveToggle').checked) return;
+  capState.inflight = true;
+  try{
+    var r = await fetch('/api/capture/frame');
+    var d = await r.json();
+    var img = $('capPreviewImg'), hint = $('capPreviewHint'), badge = $('capResBadge');
+    if(d && d.ok && d.jpeg_b64){
+      img.src = 'data:image/jpeg;base64,' + d.jpeg_b64;
+      img.style.display = 'block';
+      hint.style.display = 'none';
+      var okSize = (d.width === 1280 && d.height === 720);
+      badge.className = 'badge ' + (okSize ? 'b-ok' : 'b-warn');
+      badge.textContent = d.width + '×' + d.height + (okSize ? ' · 实时' : ' · 非1280×720');
+    } else {
+      badge.className = 'badge b-err';
+      badge.textContent = '连接失败';
+      hint.style.display = 'block';
+      hint.textContent = (d && d.error) ? ('预览失败：' + d.error) : '无法读取 MuMu 画面';
+    }
+  }catch(e){
+    if($('capResBadge')){ $('capResBadge').className = 'badge b-err'; $('capResBadge').textContent = '异常'; }
+  }finally{
+    capState.inflight = false;
+  }
+}
+
+async function snapCaptureFrame(){
+  var btn = $('btnCapSnap');
+  var label = ($('capLabelInput') && $('capLabelInput').value || '').trim() || ('shot_' + (capState.items.length + 1));
+  if(btn) btn.disabled = true;
+  try{
+    var r = await fetch('/api/capture/snap', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({ task: getCapTask(), label: label })
+    });
+    var d = await r.json();
+    if(d && d.ok){
+      capState.items = d.items || [];
+      capState.dir = d.dir || capState.dir;
+      toast('success', '已保存：' + (d.item ? d.item.file : label));
+      // Auto advance to next uncaptured checklist item
+      var nextIdx = -1;
+      for(var i = capState.activeIdx + 1; i < CAP_CHECKLIST.length; i++){
+        if(!capState.items.some(function(it){ return String(it.label||'') === CAP_CHECKLIST[i]; })){ nextIdx = i; break; }
+      }
+      if(nextIdx >= 0){
+        capState.activeIdx = nextIdx;
+        if($('capLabelInput')) $('capLabelInput').value = CAP_CHECKLIST[nextIdx];
+      }
+      renderCapChecklist();
+      renderCapGallery();
+    } else {
+      toast('error', (d && d.error) || '抓图失败');
+    }
+  }catch(e){
+    toast('error', '抓图异常：' + e.message);
+  }finally{
+    if(btn) btn.disabled = false;
+  }
+}
+
+async function deleteCaptureFile(fname){
+  if(!fname) return;
+  try{
+    var r = await fetch('/api/capture/delete', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({ task: getCapTask(), file: fname })
+    });
+    var d = await r.json();
+    if(d && d.ok){
+      capState.items = d.items || [];
+      renderCapChecklist();
+      renderCapGallery();
+      toast('info', '已删除：' + fname);
+    }
+  }catch(e){}
+}
+
+function enterCaptureTab(){
+  refreshCaptureList();
+  pollCaptureFrame();
+  if(!capState.timer){
+    capState.timer = setInterval(pollCaptureFrame, 600);
+  }
+}
+
+function leaveCaptureTab(){
+  if(capState.timer){
+    clearInterval(capState.timer);
+    capState.timer = null;
+  }
+}
+
+function bindCaptureEvents(){
+  if($('btnCapSnap')) $('btnCapSnap').onclick = snapCaptureFrame;
+  if($('btnCapRefresh')) $('btnCapRefresh').onclick = refreshCaptureList;
+  if($('btnCapCopyDir')) $('btnCapCopyDir').onclick = function(){ copyText(capState.dir || '', '归档路径'); };
+  if($('capTaskName')) $('capTaskName').onchange = refreshCaptureList;
+  if($('capLiveToggle')) $('capLiveToggle').onchange = function(){ if(this.checked) pollCaptureFrame(); };
+  if($('capTemplateSelect')) $('capTemplateSelect').onchange = function(){ applyCapTemplate(this.value); };
+  if($('btnCapAddStep')) $('btnCapAddStep').onclick = addCapCustomStep;
+  if($('capAddStepInput')) $('capAddStepInput').onkeydown = function(e){ if(e.key==='Enter'){ e.preventDefault(); addCapCustomStep(); } };
+  window.addEventListener('keydown', function(e){
+    var panel = document.querySelector('.tab-panel[data-tab="capture"]');
+    if(!panel || !panel.classList.contains('active')) return;
+    var tag = (document.activeElement && document.activeElement.tagName || '').toLowerCase();
+    if(tag === 'input' || tag === 'textarea' || tag === 'select') return;
+    if(e.code === 'Space'){
+      e.preventDefault();
+      snapCaptureFrame();
+    }
+  });
+}
+
 function bindEvents(){
   document.querySelectorAll('.tab-btn').forEach(function(b){ b.onclick = function(){ switchTab(b.dataset.tab); }; });
   document.querySelectorAll('.preset').forEach(function(b){ b.onclick = function(){ applyPreset(b.dataset.preset); }; });
@@ -2238,6 +2645,7 @@ function bindEvents(){
   $('btnAnnotatorStart').onclick = function(){ startAnnotatorService($('btnAnnotatorStart')); };
   $('btnAnnotatorStartBig').onclick = function(){ startAnnotatorService($('btnAnnotatorStartBig')); };
   $('btnAnnotatorReload').onclick = function(){ checkAnnotatorStatus(true); };
+  bindCaptureEvents();
 
   $('btnTouchSync').onclick = function(){ syncTouchLogs(false, $('btnTouchSync')); };
   $('touchFollow').onchange = toggleTouchFollow;
@@ -2393,6 +2801,40 @@ class ConsoleHandler(BaseHTTPRequestHandler):
                 "port": port,
                 "url": f"http://127.0.0.1:{port}/tool/annotator",
             })
+            return
+
+        if parsed.path == "/api/capture/frame":
+            res = _capture_rpc({"cmd": "frame"})
+            if not res.get("ok"):
+                self._send_json({"ok": False, "error": res.get("error", "capture failed")}, 502)
+                return
+            self._send_json(res)
+            return
+
+        if parsed.path == "/api/capture/list":
+            task_name = (qs.get("task") or ["PureBuddhaRealm"])[0]
+            cdir = _capture_dir(task_name)
+            items = _read_capture_index(cdir)
+            self._send_json({"ok": True, "task": cdir.name, "dir": str(cdir), "items": items})
+            return
+
+        if parsed.path == "/api/capture/image":
+            task_name = (qs.get("task") or ["PureBuddhaRealm"])[0]
+            fname = (qs.get("file") or [""])[0]
+            if not fname or "/" in fname or "\\" in fname or ".." in fname:
+                self.send_error(HTTPStatus.BAD_REQUEST)
+                return
+            cdir = _capture_dir(task_name)
+            target = (cdir / fname).resolve()
+            if target.parent != cdir or not target.is_file():
+                self.send_error(HTTPStatus.NOT_FOUND)
+                return
+            raw = target.read_bytes()
+            self.send_response(HTTPStatus.OK)
+            self.send_header("Content-Type", "image/png")
+            self.send_header("Content-Length", str(len(raw)))
+            self.end_headers()
+            self.wfile.write(raw)
             return
 
         if parsed.path == "/api/touch-logs/get":
@@ -2688,6 +3130,50 @@ class ConsoleHandler(BaseHTTPRequestHandler):
             fname = f"logcat-{datetime.now().strftime('%Y%m%d-%H%M%S')}.txt"
             (PHONE_LOG_ROOT / fname).write_text(out or "(logcat 为空)", encoding="utf-8")
             self._send_json({"ok": code == 0, "name": fname, "message": f"已抓取实时 logcat -> {fname}"})
+            return
+
+        if parsed.path == "/api/capture/snap":
+            body = self._read_json()
+            task_name = str(body.get("task") or "PureBuddhaRealm").strip()
+            label = str(body.get("label") or "frame").strip()
+            cdir = _capture_dir(task_name)
+            items = _read_capture_index(cdir)
+            seq = len(items) + 1
+            safe_label = _sanitize_capture_name(label, fallback=f"shot_{seq:02d}")
+            fname = f"{seq:02d}_{safe_label}.png"
+            while (cdir / fname).exists():
+                seq += 1
+                fname = f"{seq:02d}_{safe_label}.png"
+            res = _capture_rpc({"cmd": "snap", "path": str(cdir / fname)})
+            if not res.get("ok"):
+                self._send_json({"ok": False, "error": res.get("error", "抓图失败")}, 502)
+                return
+            entry = {
+                "file": fname,
+                "label": label or safe_label,
+                "width": int(res.get("width", 0)),
+                "height": int(res.get("height", 0)),
+                "time": datetime.now().strftime("%H:%M:%S"),
+            }
+            items.append(entry)
+            _write_capture_index(cdir, items)
+            self._send_json({"ok": True, "item": entry, "items": items, "dir": str(cdir)})
+            return
+
+        if parsed.path == "/api/capture/delete":
+            body = self._read_json()
+            task_name = str(body.get("task") or "PureBuddhaRealm").strip()
+            fname = str(body.get("file") or "").strip()
+            if not fname or "/" in fname or "\\" in fname or ".." in fname:
+                self._send_json({"ok": False, "error": "非法文件名"}, 400)
+                return
+            cdir = _capture_dir(task_name)
+            target = (cdir / fname).resolve()
+            if target.parent == cdir and target.is_file():
+                target.unlink()
+            items = [it for it in _read_capture_index(cdir) if it.get("file") != fname]
+            _write_capture_index(cdir, items)
+            self._send_json({"ok": True, "items": items, "dir": str(cdir)})
             return
 
         self.send_error(HTTPStatus.NOT_FOUND)

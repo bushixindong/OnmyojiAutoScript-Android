@@ -681,7 +681,7 @@ private fun OasxGroupCard(
                     memberKeys.forEach { memberKey ->
                         val propSchema = properties.getJSONObject(memberKey)
                         val memberPath = "$groupKey.$memberKey"
-                        val current = remember(version, memberKey) {
+                        val current = remember(model, version, memberKey) {
                             if(data.has(memberKey)) data.get(memberKey)
                             else model.defaultValue(propSchema).also { data.put(memberKey, it) }
                         }
@@ -713,7 +713,7 @@ private fun OasxSchemaField(
     onUpdate: (Any) -> Unit
 ) {
     val version = model.version
-    val liveValue = remember(version, currentValue) { currentValue }
+    val liveValue = remember(model, version, currentValue) { currentValue }
 
     // 1. Handle oneOf multi-variant schemas (e.g. CustomTask entries)
     val oneOf = schema.optJSONArray("oneOf")
@@ -854,7 +854,7 @@ private fun OasxSchemaField(
         Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             if(name.isNotEmpty()) Text(model.label(name), style = MaterialTheme.typography.bodyMedium)
             entries.forEach { entryKey ->
-                var keyText by remember(entryKey, version) { mutableStateOf(entryKey) }
+                var keyText by remember(model, entryKey, version) { mutableStateOf(entryKey) }
                 Surface(
                     shape = RoundedCornerShape(8.dp),
                     color = MaterialTheme.colorScheme.surface.copy(alpha = 0.65f),
@@ -1035,8 +1035,8 @@ private fun OasxSchemaField(
                 }
                 else -> {
                     val initialText = if(liveValue == null || liveValue == JSONObject.NULL) "" else liveValue.toString()
-                    var text by remember(path, version) { mutableStateOf(initialText) }
-                    var inputError by remember(path, version) { mutableStateOf<String?>(null) }
+                    var text by remember(model, path, version) { mutableStateOf(initialText) }
+                    var inputError by remember(model, path, version) { mutableStateOf<String?>(null) }
                     val keyboardType = when(type) {
                         "integer", "number" -> KeyboardType.Number
                         else -> KeyboardType.Text

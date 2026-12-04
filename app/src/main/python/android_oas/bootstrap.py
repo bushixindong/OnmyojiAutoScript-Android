@@ -1143,6 +1143,8 @@ def _schedule(host):
     history=[];failures={}
     if host.isRunning():
         _stop_event.clear();_wakeup_event.clear()
+    try: logger.hr('START',level=0)
+    except Exception: pass
     source=ast.parse((_root/'script.py').read_text(encoding='utf-8-sig'))
     script=next(node for node in source.body if isinstance(node,ast.ClassDef) and node.name=='Script')
     method=next(node for node in script.body if isinstance(node,ast.FunctionDef) and node.name=='_hoard_next_task')

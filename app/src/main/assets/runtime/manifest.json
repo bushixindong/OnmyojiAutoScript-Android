@@ -1,5 +1,5 @@
 {
-  "runtimeVersion": "1.0.5.17",
+  "runtimeVersion": "1.0.5.23",
   "tasks": [
     "AbyssShadows",
     "ActivityShikigami",
@@ -66,13 +66,13 @@
     "WeeklyTrifles"
   ],
   "taskCount": 63,
-  "fileCount": 4199,
-  "unpackedBytes": 75872717,
+  "fileCount": 4227,
+  "unpackedBytes": 76258869,
   "portabilityEdits": {
     "tasks/Component/SwitchAccount/switch_account.py": "from adbutils import device",
     "tasks/Quiz/script_task.py": "from module.device.screenshot import Screenshot"
   },
-  "archiveSha256": "27b57a999bc43be7fccd0bb3512742fe6d6dde24544c87583b726f547bccf6d2",
+  "archiveSha256": "67f5db08069adab0d711d0167de663e2efc2cc43396185565621186ad093917e",
   "thirdPartyImports": [
     "Crypto",
     "PIL",
@@ -351,8 +351,8 @@
     },
     {
       "path": "module/config/i18n/zh-CN.json",
-      "size": 82,
-      "sha256": "55c91292621bf35411786b88c6ef4ca6c9bcd481384328b92432dae2696117a7"
+      "size": 167,
+      "sha256": "0a7b1ac45f794c0f0bba79faa7eee96a6d747088baec8296867a43347b1d89e5"
     },
     {
       "path": "module/config/multi_select.py",
@@ -956,8 +956,8 @@
     },
     {
       "path": "module/server/log_stats.py",
-      "size": 29335,
-      "sha256": "f956165b9dcdea7d266c44633a0a4561b1ebce1681f7b5214e3cae53e7f2492d"
+      "size": 30253,
+      "sha256": "5d419ba21931a9d4a3759f6ece49d816fd12ce79b417cad0890bc6cdb2afa8d4"
     },
     {
       "path": "module/server/main_manager.py",
@@ -19086,8 +19086,8 @@
     },
     {
       "path": "tasks/SixRealms/assets.py",
-      "size": 26439,
-      "sha256": "d5c5308226d157aff18c512c07d92336cfd801495f36d1f88fa5e9565ef54edb"
+      "size": 31739,
+      "sha256": "7b24a21033e8bce4eb35481899710ec696ef6b90ad90c596167f73852acc39c0"
     },
     {
       "path": "tasks/SixRealms/common.py",
@@ -19096,8 +19096,8 @@
     },
     {
       "path": "tasks/SixRealms/config.py",
-      "size": 1435,
-      "sha256": "8f8dd2d9847b5674cc439a143598e3349c45fb2f38419ba1c474571a127c6f76"
+      "size": 1562,
+      "sha256": "4aa810101f8d03ed0e07471b6acc3bedba715bf6941a4f09163555da35682d05"
     },
     {
       "path": "tasks/SixRealms/moon_sea/base_moon_sea.py",
@@ -19735,9 +19735,149 @@
       "sha256": "358ba802d56f701551bda15429a0d51082be29f8514d484ac3ad0cc1fee7af24"
     },
     {
+      "path": "tasks/SixRealms/pure_buddha_realm/__init__.py",
+      "size": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "tasks/SixRealms/pure_buddha_realm/base_pure_buddha_realm.py",
+      "size": 5130,
+      "sha256": "a938a09af1b571a1af2160f38113020b72aad347c14c608dba942bc2e56085c1"
+    },
+    {
+      "path": "tasks/SixRealms/pure_buddha_realm/page.py",
+      "size": 4072,
+      "sha256": "9ff91b3d87fbb281cf379244ca125ee5592974a34a89bae7e7717d259102928a"
+    },
+    {
+      "path": "tasks/SixRealms/pure_buddha_realm/pbr/image.json",
+      "size": 6132,
+      "sha256": "dd738b8ef9d3a0f1b0de2522e7f35164bcfc827c71de4d0a93e77f54f56a76de"
+    },
+    {
+      "path": "tasks/SixRealms/pure_buddha_realm/pbr/pbr_pbr_battle_fire.png",
+      "size": 25457,
+      "sha256": "c75a7cb9d2428529600e400b9228260c000b67382ff8ddb10d4ee2e0f6b67e3f"
+    },
+    {
+      "path": "tasks/SixRealms/pure_buddha_realm/pbr/pbr_pbr_battle_title.png",
+      "size": 12382,
+      "sha256": "4b774290ef6dc3777fe72ade77e60c7176a05986cac878a509f9c2ab61c6a579"
+    },
+    {
+      "path": "tasks/SixRealms/pure_buddha_realm/pbr/pbr_pbr_boss_fire.png",
+      "size": 25632,
+      "sha256": "238338e78a0527b1e4c7856e96c07759eb2554ea34e96054f1d86bf13a315375"
+    },
+    {
+      "path": "tasks/SixRealms/pure_buddha_realm/pbr/pbr_pbr_boss_title.png",
+      "size": 12947,
+      "sha256": "4c20cddb83aa4eabd44f392430e1b2addec5205aae62766304fbdd5048a1804e"
+    },
+    {
+      "path": "tasks/SixRealms/pure_buddha_realm/pbr/pbr_pbr_chaos_elite.png",
+      "size": 6392,
+      "sha256": "d78bfb5aa886817bd283bc1e6ea811ffcdf925c69214fb7dcdcb12f5f348eb0d"
+    },
+    {
+      "path": "tasks/SixRealms/pure_buddha_realm/pbr/pbr_pbr_chaos_title.png",
+      "size": 12205,
+      "sha256": "9fb37aa0f9d95104f8bbb790c5478acef52fecad41583aff356f38634ecf8511"
+    },
+    {
+      "path": "tasks/SixRealms/pure_buddha_realm/pbr/pbr_pbr_check_main.png",
+      "size": 9876,
+      "sha256": "0b6bcf95d1254ab6d948eb377f177915d0c2fed93dbe1677a2e854c8291ad5fc"
+    },
+    {
+      "path": "tasks/SixRealms/pure_buddha_realm/pbr/pbr_pbr_continue.png",
+      "size": 25988,
+      "sha256": "e24782865454d5858ea8cacfe5ad828eae801a8dc47ad3a23d8a6adac6fdcfa5"
+    },
+    {
+      "path": "tasks/SixRealms/pure_buddha_realm/pbr/pbr_pbr_land_chaos.png",
+      "size": 5495,
+      "sha256": "e2d1dd568573202b971eb11c98f5b253ade667885fd98f5a492a1a71d1e80e82"
+    },
+    {
+      "path": "tasks/SixRealms/pure_buddha_realm/pbr/pbr_pbr_land_fire.png",
+      "size": 5206,
+      "sha256": "3a617220d28fa11cde23ad416940b22a40a0232b4716c7876edb807eb9fb8043"
+    },
+    {
+      "path": "tasks/SixRealms/pure_buddha_realm/pbr/pbr_pbr_land_mystery.png",
+      "size": 5512,
+      "sha256": "f405bf1c85f7e60acc4d4157f9408d0b5f100608395ab7445d5835243c99c5f3"
+    },
+    {
+      "path": "tasks/SixRealms/pure_buddha_realm/pbr/pbr_pbr_land_shop.png",
+      "size": 5258,
+      "sha256": "f8837ef7283d30e2e7c5a763f01427aabffff4bd855199c091dda5c5e2fc5261"
+    },
+    {
+      "path": "tasks/SixRealms/pure_buddha_realm/pbr/pbr_pbr_land_temper.png",
+      "size": 7102,
+      "sha256": "f8dcf5c184294779eee918ea13f47d16908f3577301b787b0cbf3e35c4879412"
+    },
+    {
+      "path": "tasks/SixRealms/pure_buddha_realm/pbr/pbr_pbr_mystery_title.png",
+      "size": 12663,
+      "sha256": "7b6e9b7f78e5a5e8cdb54f4473e9553dcb3d2e4b9aa0edc8d16956d291521b38"
+    },
+    {
+      "path": "tasks/SixRealms/pure_buddha_realm/pbr/pbr_pbr_shop_title.png",
+      "size": 11602,
+      "sha256": "30126699d2dffc0942edb8b02bc78328bb0988f932f99b22e298b94cce1117d9"
+    },
+    {
+      "path": "tasks/SixRealms/pure_buddha_realm/pbr/pbr_pbr_skill_refresh.png",
+      "size": 10112,
+      "sha256": "a1024280d93ebc6419e0760a7c83b36da70d6dbcc02465a4262fb64439237c0f"
+    },
+    {
+      "path": "tasks/SixRealms/pure_buddha_realm/pbr/pbr_pbr_start.png",
+      "size": 25226,
+      "sha256": "0dc9719b3abc5a59d38288b4c09f5ada445d084dbdaf8cc83dab390fd2021986"
+    },
+    {
+      "path": "tasks/SixRealms/pure_buddha_realm/pbr/pbr_pbr_start_confirm.png",
+      "size": 26568,
+      "sha256": "94ef6eaecbc9b852860028b5bb659eedbe24f041bfdc08071dd74da131bb4f92"
+    },
+    {
+      "path": "tasks/SixRealms/pure_buddha_realm/pbr/pbr_pbr_start_confirm2.png",
+      "size": 26984,
+      "sha256": "cc6eb574b2a8eb4a2170c03213b3af1b12919bd3120e7c32f5ea29bbc6d52ee1"
+    },
+    {
+      "path": "tasks/SixRealms/pure_buddha_realm/pbr/pbr_pbr_temper_exit.png",
+      "size": 11572,
+      "sha256": "63ce97cb063593a5455e7de36fccdf7f424d3b1f06efaa64ae3f286130dfe856"
+    },
+    {
+      "path": "tasks/SixRealms/pure_buddha_realm/pbr/pbr_pbr_temper_title.png",
+      "size": 13392,
+      "sha256": "079256a5283cc27385c48e4f36e7c5c71ae9606d7c0d13058d5d2513400970d2"
+    },
+    {
+      "path": "tasks/SixRealms/pure_buddha_realm/pbr/pbr_pbr_weapon_select.png",
+      "size": 6983,
+      "sha256": "f1d15312bb8127b0a7afd2d0ab6ffb7fbebdb42454653c6fae7c28961580ef8a"
+    },
+    {
+      "path": "tasks/SixRealms/pure_buddha_realm/pbr/pbr_pbr_weapon_title.png",
+      "size": 51641,
+      "sha256": "15f66b8fdd5f809715ac5966ab1ae188ae60d476121cc3981c630c1531f2c94d"
+    },
+    {
+      "path": "tasks/SixRealms/pure_buddha_realm/pure_buddha_realm.py",
+      "size": 7804,
+      "sha256": "6a473be55d48ef5552e968f10afb4acc53f6bd714d2dffea4dfc4b806359f458"
+    },
+    {
       "path": "tasks/SixRealms/script_task.py",
-      "size": 3062,
-      "sha256": "e5be17dc379842ac0d8db1b5a3105d29f35d1df74d3b3eb246a2631b422c75ae"
+      "size": 3451,
+      "sha256": "2db0e183e58b4272f29d7061f7c576d219eb84f749a5b51f716f7f03c458c9e1"
     },
     {
       "path": "tasks/SixRealms/sr/click.json",

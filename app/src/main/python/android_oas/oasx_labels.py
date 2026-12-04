@@ -1548,5 +1548,7 @@ TRANSLATIONS = {'About': '关于',
     'unavailable': '未完成(仅供显示禁止操作)',
     'use_teammate_recommendation': '选择队友推荐式神',
     'use_trained_model': '使用训练模型',
+    'PureBuddhaRealm': '净佛刹',
+    'pbr_switch_soul_conf': '净佛刹切换御魂',
     'when_attack_fail_help': 'Exit：直接退出任务，标记为失败\nContinue：挑战其他的直至没有可挑战的才刷新\nRefresh：直接刷新，如果刷新操作进入CD，将标记为失败并退出',
 }
