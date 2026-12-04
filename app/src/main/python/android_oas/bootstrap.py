@@ -54,11 +54,44 @@ def _extract_task_limit(settings,task_name):
         if task_obj is None:return 0
         for field_name in getattr(type(task_obj),'model_fields',{}):
             sub=getattr(task_obj,field_name,None)
-            val=getattr(sub,'limit_count',None)
-            if isinstance(val,int) and val>0:
-                return val
+            for attr in ('limit_count','minions_cnt'):
+                val=getattr(sub,attr,None)
+                if isinstance(val,int) and val>0:
+                    return val
     except Exception:pass
     return 0
+
+def _update_running_battle_progress(msg):
+    global _running_battle_done
+    if not (_active and _running_task):
+        return
+    if _running_task=='SixRealms':
+        if '[SixRealmsResult]' in msg:
+            _running_battle_done+=1
+            _notify_state()
+        return
+    if _running_task=='Duel':
+        if msg.startswith('battle count:'):
+            try:
+                cur=int(msg.split(':',1)[1].split('|',1)[0].strip())
+                if cur!=_running_battle_done:
+                    _running_battle_done=cur
+                    _notify_state()
+            except Exception:pass
+        return
+    if msg.startswith('Battle result:'):
+        _running_battle_done+=1
+        _notify_state()
+    elif msg.startswith('Current count:'):
+        try:
+            cur=int(msg.split(':',1)[1].strip())
+            if cur==1 and _running_battle_done>0:
+                _running_battle_done=0
+                _notify_state()
+            elif cur-1>_running_battle_done:
+                _running_battle_done=cur-1
+                _notify_state()
+        except Exception:pass
 
 def _notify_state():
     set_title=getattr(_host,'setRunningTaskTitle',None)
@@ -171,18 +204,7 @@ def initialize(root,host,mirror_dir=''):
                 line=f'{stamp} | {record.levelname} | {msg}'
                 _recent_logs.append(line)
                 host.log(line)
-                if _active and _running_task:
-                    global _running_battle_done
-                    if msg.startswith('Battle result:'):
-                        _running_battle_done+=1
-                        _notify_state()
-                    elif msg.startswith('Current count:'):
-                        try:
-                            cur=int(msg.split(':',1)[1].strip())
-                            if cur-1>_running_battle_done:
-                                _running_battle_done=cur-1
-                                _notify_state()
-                        except Exception:pass
+                _update_running_battle_progress(msg)
                 day_str=time.strftime('%Y-%m-%d',lt)
                 _append_daily_log(f'{day_str} {stamp} | {record.levelname} | {msg}\n')
             except Exception:pass
@@ -1004,7 +1026,8 @@ def run(name,host=None,preset=None):
         if preset is not None:_activate_preset_locked(preset)
         if _host is not None and _host.isRunning():
             _stop_event.clear()
-        _active=True;_running_task=name;_running_battle_done=0;_running_battle_limit=_extract_task_limit(config(),name);_last_outcome=None
+        cfg=config();cfg.reload()
+        _active=True;_running_task=name;_running_battle_done=0;_running_battle_limit=_extract_task_limit(cfg,name);_last_outcome=None
     _notify_state()
     cooperation=None
     device=None

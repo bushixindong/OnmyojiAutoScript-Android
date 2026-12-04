@@ -1,5 +1,5 @@
 {
-  "runtimeVersion": "1.0.5.14",
+  "runtimeVersion": "1.0.5.17",
   "tasks": [
     "AbyssShadows",
     "ActivityShikigami",
@@ -67,12 +67,12 @@
   ],
   "taskCount": 63,
   "fileCount": 4199,
-  "unpackedBytes": 75869400,
+  "unpackedBytes": 75872717,
   "portabilityEdits": {
     "tasks/Component/SwitchAccount/switch_account.py": "from adbutils import device",
     "tasks/Quiz/script_task.py": "from module.device.screenshot import Screenshot"
   },
-  "archiveSha256": "6cc48b9a00669943cc6a7131ef85b8e9d9d4f3128bddefc2e168c6a6855a3225",
+  "archiveSha256": "27b57a999bc43be7fccd0bb3512742fe6d6dde24544c87583b726f547bccf6d2",
   "thirdPartyImports": [
     "Crypto",
     "PIL",
@@ -19101,13 +19101,13 @@
     },
     {
       "path": "tasks/SixRealms/moon_sea/base_moon_sea.py",
-      "size": 6115,
-      "sha256": "e021cfa29773df300b723a2c36678b2f8672e08bbd49a09801da4c21566df6a2"
+      "size": 7315,
+      "sha256": "d29a946f563367aa44dad4220f7cbba485ef0258073570ff4ed22d152e16418a"
     },
     {
       "path": "tasks/SixRealms/moon_sea/moon_sea.py",
-      "size": 10834,
-      "sha256": "f7710f9e0f76ebfd51633ebdb89c35e2a19853731a9aa4bc36589f4667213315"
+      "size": 11297,
+      "sha256": "51cb03ec7648b7cd96d49fa4e3c47bfcdecc1a649dd3af42d0f10dffc1bdfe72"
     },
     {
       "path": "tasks/SixRealms/moon_sea/ms/animate.json",
@@ -19471,8 +19471,8 @@
     },
     {
       "path": "tasks/SixRealms/peacock_kingdom/base_peacock_kingdom.py",
-      "size": 5885,
-      "sha256": "cd2ba0da324ab80efdd1848da1926cf1fe6f6d19143d82eb91ec3d69219a3e06"
+      "size": 7085,
+      "sha256": "d05fdd4e1260f284f8a2b81cdae3373e6e9aa9d544c053c15c9bc8fd874dbda1"
     },
     {
       "path": "tasks/SixRealms/peacock_kingdom/page.py",
@@ -19481,8 +19481,8 @@
     },
     {
       "path": "tasks/SixRealms/peacock_kingdom/peacock_kingdom.py",
-      "size": 7237,
-      "sha256": "b2f2617215fd29a31d0a70fdf5685570112b6c9f9a653b06921deba60f97a866"
+      "size": 7691,
+      "sha256": "b9254638b16c37279c8cfafbd2da08a721633255b047d3366d42d2053b715087"
     },
     {
       "path": "tasks/SixRealms/peacock_kingdom/pk/image.json",

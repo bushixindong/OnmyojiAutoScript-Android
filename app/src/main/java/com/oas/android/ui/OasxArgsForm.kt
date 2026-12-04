@@ -6,6 +6,7 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
@@ -13,6 +14,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -184,8 +186,13 @@ fun OasxTaskParameterPanel(
     }
     var localError by remember(id, definition) { mutableStateOf("") }
     var showImportDialog by remember { mutableStateOf(false) }
+    var showSaveProfileDialog by remember { mutableStateOf(false) }
+    var deleteProfileTarget by remember { mutableStateOf<TaskQuickProfile?>(null) }
     val scrollTrigger = form?.version ?: 0
     val dirtyCount = remember(form, scrollTrigger) { form?.dirtyPaths?.size ?: 0 }
+    val supportsProfiles = id != "GlobalGame" && id != "Script"
+    val profiles = controller.taskProfiles
+    val activeProfile = profiles.find { it.id == controller.activeTaskProfileId }
 
     fun save(runAfter: Boolean) {
         val currentForm = form ?: return
@@ -277,6 +284,32 @@ fun OasxTaskParameterPanel(
                 contentPadding = PaddingValues(start = 6.dp, end = 6.dp, top = 4.dp, bottom = 12.dp),
                 verticalArrangement = Arrangement.spacedBy(10.dp)
             ) {
+                if(supportsProfiles) {
+                    item(key = "$id-quick-profiles") {
+                        TaskQuickProfilesBar(
+                            profiles = profiles,
+                            activeProfileId = controller.activeTaskProfileId,
+                            busy = controller.editorBusy,
+                            onSelect = { profile ->
+                                localError = ""
+                                controller.applyTaskProfile(id, profile)
+                            },
+                            onOverwrite = { profile ->
+                                try {
+                                    localError = ""
+                                    val payload = form.validatedCopy().toString()
+                                    controller.saveTaskProfile(id, profile.name, payload, overwriteId = profile.id) {
+                                        form.commitSaved()
+                                    }
+                                } catch(problem: Throwable) {
+                                    localError = problem.message ?: "配置输入无效"
+                                }
+                            },
+                            onSaveAs = { showSaveProfileDialog = true },
+                            onDelete = { profile -> deleteProfileTarget = profile }
+                        )
+                    }
+                }
                 items(topKeys, key = { "$id-$it" }) { key ->
                     val propSchema = props!!.getJSONObject(key)
                     val resolved = form.resolveForData(propSchema, form.working.opt(key))
@@ -353,6 +386,203 @@ fun OasxTaskParameterPanel(
             }
         )
     }
+
+    if(showSaveProfileDialog && form != null) {
+        val suggestedName = remember(id, form.version, profiles.size) {
+            suggestTaskProfileName(id, form.working, profiles.size)
+        }
+        TaskProfileSaveDialog(
+            initialName = suggestedName,
+            onDismiss = { showSaveProfileDialog = false },
+            onConfirm = { name ->
+                try {
+                    localError = ""
+                    val payload = form.validatedCopy().toString()
+                    showSaveProfileDialog = false
+                    controller.saveTaskProfile(id, name, payload, overwriteId = null) {
+                        form.commitSaved()
+                    }
+                } catch(problem: Throwable) {
+                    showSaveProfileDialog = false
+                    localError = problem.message ?: "配置输入无效"
+                }
+            }
+        )
+    }
+
+    deleteProfileTarget?.let { target ->
+        AlertDialog(
+            onDismissRequest = { deleteProfileTarget = null },
+            title = { Text("删除快捷方案") },
+            text = { Text("确定删除方案「${target.name}」吗？不会影响当前任务配置。") },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        controller.deleteTaskProfile(id, target.id)
+                        deleteProfileTarget = null
+                    }
+                ) { Text("删除", color = MaterialTheme.colorScheme.error) }
+            },
+            dismissButton = {
+                TextButton(onClick = { deleteProfileTarget = null }) { Text("取消") }
+            }
+        )
+    }
+}
+
+private fun suggestTaskProfileName(taskId: String, working: JSONObject, existingCount: Int): String {
+    if(taskId == "BondlingFairyland") {
+        val cfg = working.optJSONObject("bondling_config")
+        if(cfg != null) {
+            val mode = cfg.optString("bondling_mode")
+            if(mode.contains("探查")) return "单刷探查"
+            val cls = cfg.optString("bondling_stone_class").trim()
+            val role = when(cfg.optString("user_status")) {
+                "leader" -> "队长"
+                "member" -> "队员"
+                "alone" -> "单刷"
+                "handoff1" -> "先队后员"
+                "handoff2" -> "先员后队"
+                else -> ""
+            }
+            if(cls.isNotEmpty() && role.isNotEmpty()) return "$cls·$role"
+            if(role.isNotEmpty()) return "契灵·$role"
+        }
+    }
+    return "方案 ${existingCount + 1}"
+}
+
+@Composable
+private fun TaskQuickProfilesBar(
+    profiles: List<TaskQuickProfile>,
+    activeProfileId: String?,
+    busy: Boolean,
+    onSelect: (TaskQuickProfile) -> Unit,
+    onOverwrite: (TaskQuickProfile) -> Unit,
+    onSaveAs: () -> Unit,
+    onDelete: (TaskQuickProfile) -> Unit
+) {
+    val activeProfile = profiles.find { it.id == activeProfileId }
+    Surface(
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(10.dp),
+        color = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.24f),
+        border = BorderStroke(0.5.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.55f))
+    ) {
+        Column(
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 8.dp),
+            verticalArrangement = Arrangement.spacedBy(6.dp)
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(
+                    text = if(profiles.isEmpty()) "快捷方案" else "快捷方案 (${profiles.size})",
+                    style = MaterialTheme.typography.labelLarge,
+                    fontWeight = FontWeight.Medium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.weight(1f),
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+                if(activeProfile != null) {
+                    TextButton(
+                        onClick = { onOverwrite(activeProfile) },
+                        enabled = !busy,
+                        contentPadding = PaddingValues(horizontal = 8.dp, vertical = 0.dp),
+                        modifier = Modifier.height(30.dp)
+                    ) { Text("覆盖当前", style = MaterialTheme.typography.labelMedium) }
+                }
+                TextButton(
+                    onClick = onSaveAs,
+                    enabled = !busy,
+                    contentPadding = PaddingValues(horizontal = 8.dp, vertical = 0.dp),
+                    modifier = Modifier.height(30.dp)
+                ) {
+                    Icon(Icons.Default.Add, null, modifier = Modifier.size(15.dp))
+                    Spacer(Modifier.width(2.dp))
+                    Text(if(profiles.isEmpty()) "存为方案" else "另存为", style = MaterialTheme.typography.labelMedium)
+                }
+                if(activeProfile != null) {
+                    IconButton(
+                        onClick = { onDelete(activeProfile) },
+                        enabled = !busy,
+                        modifier = Modifier.size(30.dp)
+                    ) {
+                        Icon(
+                            Icons.Default.Delete,
+                            contentDescription = "删除当前方案",
+                            tint = MaterialTheme.colorScheme.error,
+                            modifier = Modifier.size(16.dp)
+                        )
+                    }
+                }
+            }
+            if(profiles.isNotEmpty()) {
+                LazyRow(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(6.dp)
+                ) {
+                    items(profiles, key = { it.id }) { profile ->
+                        val selected = profile.id == activeProfileId
+                        FilterChip(
+                            selected = selected,
+                            onClick = { if(!busy) onSelect(profile) },
+                            enabled = !busy,
+                            label = {
+                                Text(
+                                    profile.name,
+                                    style = MaterialTheme.typography.labelMedium,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis
+                                )
+                            }
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun TaskProfileSaveDialog(
+    initialName: String,
+    onDismiss: () -> Unit,
+    onConfirm: (String) -> Unit
+) {
+    var name by remember(initialName) { mutableStateOf(initialName) }
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text("保存快捷方案") },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text(
+                    "保存当前任务全部参数（不含定时计划），下次可在此一键切换。",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+                OutlinedTextField(
+                    value = name,
+                    onValueChange = { name = it },
+                    singleLine = true,
+                    label = { Text("方案名称") },
+                    placeholder = { Text("例如：镇墓兽·队长 / 镇墓兽·队员") },
+                    modifier = Modifier.fillMaxWidth()
+                )
+            }
+        },
+        confirmButton = {
+            Button(
+                onClick = { onConfirm(name.trim()) },
+                enabled = name.trim().isNotEmpty()
+            ) { Text("保存") }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss) { Text("取消") }
+        }
+    )
 }
 
 @Composable

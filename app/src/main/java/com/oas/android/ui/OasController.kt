@@ -42,12 +42,15 @@ data class IncomeDayData(val scriptName: String, val date: String, val collected
 data class IncomeHistoryRecordData(val date: String, val values: Map<String, Int>)
 data class IncomeHistoryData(val scriptName: String, val days: Int, val start: String, val end: String, val records: List<IncomeHistoryRecordData>)
 
+data class TaskQuickProfile(val id: String, val name: String, val payload: String)
+
 enum class ShizukuStage { NOT_INSTALLED, NOT_RUNNING, NEED_AUTH, READY, CONNECTED }
 
 /** UI adapter only: settings and task decisions continue to belong to the OAS engine. */
 class OasController(private val activity: Activity) {
     val session = (activity.application as OasApp).session
     private val preferences = activity.getSharedPreferences("MainActivity", 0)
+    private val profilePrefs = activity.getSharedPreferences("task_quick_profiles", 0)
     private val executor = Executors.newSingleThreadExecutor()
     private var disposed = false
     private var refreshQueued = false
@@ -98,6 +101,8 @@ class OasController(private val activity: Activity) {
     var editorError by mutableStateOf(""); private set
     var editing by mutableStateOf(""); private set
     private var editorPreset = ""
+    var taskProfiles by mutableStateOf<List<TaskQuickProfile>>(emptyList()); private set
+    var activeTaskProfileId by mutableStateOf<String?>(null); private set
     var mode by mutableStateOf(preferences.getBoolean("primaryMode", session.primaryMode)); private set
     var dpi by mutableIntStateOf(preferences.getInt("dpi", 240)); private set
     var appearance by mutableStateOf(preferences.getString("appearance", "system") ?: "system"); private set
@@ -662,10 +667,150 @@ class OasController(private val activity: Activity) {
             }
         }
     }
+    private fun profileStorageKey(preset: String, taskId: String) = "profiles::$preset::$taskId"
+    private fun activeProfileStorageKey(preset: String, taskId: String) = "active::$preset::$taskId"
+
+    private fun readTaskProfiles(preset: String, taskId: String): List<TaskQuickProfile> {
+        val raw = profilePrefs.getString(profileStorageKey(preset, taskId), null) ?: return emptyList()
+        return try {
+            val arr = JSONArray(raw)
+            buildList {
+                for(i in 0 until arr.length()) {
+                    val obj = arr.optJSONObject(i) ?: continue
+                    val pid = obj.optString("id").trim()
+                    val pname = obj.optString("name").trim()
+                    val payload = obj.optString("payload")
+                    if(pid.isNotEmpty() && pname.isNotEmpty() && payload.isNotEmpty()) {
+                        add(TaskQuickProfile(pid, pname, payload))
+                    }
+                }
+            }
+        } catch(_: Throwable) { emptyList() }
+    }
+
+    private fun persistTaskProfiles(preset: String, taskId: String, items: List<TaskQuickProfile>, activeId: String?) {
+        val arr = JSONArray()
+        items.forEach { item ->
+            arr.put(JSONObject().apply {
+                put("id", item.id)
+                put("name", item.name)
+                put("payload", item.payload)
+            })
+        }
+        profilePrefs.edit()
+            .putString(profileStorageKey(preset, taskId), arr.toString())
+            .apply {
+                if(activeId.isNullOrBlank()) remove(activeProfileStorageKey(preset, taskId))
+                else putString(activeProfileStorageKey(preset, taskId), activeId)
+            }
+            .apply()
+        if(editing == taskId && editorPreset == preset) {
+            taskProfiles = items
+            activeTaskProfileId = activeId
+        }
+    }
+
+    private fun stripScheduler(rawJson: String): String {
+        val obj = JSONObject(rawJson)
+        obj.remove("scheduler")
+        return obj.toString()
+    }
+
+    private fun mergeProfilePayload(currentValue: JSONObject, profilePayload: String): String {
+        val merged = JSONObject(currentValue.toString())
+        val patch = JSONObject(profilePayload)
+        val keys = patch.keys()
+        while(keys.hasNext()) {
+            val key = keys.next()
+            if(key == "scheduler") continue
+            merged.put(key, patch.get(key))
+        }
+        return merged.toString()
+    }
+
+    fun saveTaskProfile(taskId: String, name: String, payload: String, overwriteId: String? = null, onDone: () -> Unit = {}) {
+        if(editorBusy) return
+        val preset = editorPreset.ifBlank { activePreset }
+        val cleanName = name.trim()
+        if(cleanName.isEmpty()) { notify("方案名称不能为空"); return }
+        editorBusy = true; editorError = ""
+        executor.submit {
+            try {
+                engine().callAttr("save_task_config", taskId, payload, preset)
+                val stripped = stripScheduler(payload)
+                ui {
+                    val existing = readTaskProfiles(preset, taskId).toMutableList()
+                    val targetId = if(overwriteId != null && existing.any { it.id == overwriteId }) {
+                        val idx = existing.indexOfFirst { it.id == overwriteId }
+                        existing[idx] = TaskQuickProfile(overwriteId, cleanName, stripped)
+                        overwriteId
+                    } else {
+                        val newId = "tp_${System.currentTimeMillis()}"
+                        existing.add(TaskQuickProfile(newId, cleanName, stripped))
+                        newId
+                    }
+                    persistTaskProfiles(preset, taskId, existing, targetId)
+                    editorBusy = false
+                    notify(if(overwriteId != null) "已更新方案：$cleanName" else "已保存方案：$cleanName")
+                    refresh()
+                    onDone()
+                }
+            } catch(problem: Throwable) {
+                ui { editorBusy = false; editorError = problem.message ?: "方案保存失败" }
+            }
+        }
+    }
+
+    fun applyTaskProfile(taskId: String, profile: TaskQuickProfile) {
+        if(editorBusy) return
+        val preset = editorPreset.ifBlank { activePreset }
+        editorBusy = true; editorError = ""
+        executor.submit {
+            try {
+                val module = engine()
+                val currentDef = JSONObject(module.callAttr("task_config", taskId, preset).toString())
+                val mergedPayload = mergeProfilePayload(currentDef.getJSONObject("value"), profile.payload)
+                module.callAttr("save_task_config", taskId, mergedPayload, preset)
+                val updatedDef = JSONObject(module.callAttr("task_config", taskId, preset).toString())
+                val translations = JSONObject(module.callAttr("labels").toString())
+                ui {
+                    val items = readTaskProfiles(preset, taskId)
+                    persistTaskProfiles(preset, taskId, items, profile.id)
+                    if(editing == taskId && editorPreset == preset) {
+                        definition = updatedDef
+                        labels = translations
+                    }
+                    editorBusy = false
+                    notify("已切换方案：${profile.name}")
+                    refresh()
+                }
+            } catch(problem: Throwable) {
+                ui { editorBusy = false; editorError = problem.message ?: "切换方案失败" }
+            }
+        }
+    }
+
+    fun deleteTaskProfile(taskId: String, profileId: String) {
+        val preset = editorPreset.ifBlank { activePreset }
+        val existing = readTaskProfiles(preset, taskId)
+        val removed = existing.find { it.id == profileId } ?: return
+        val remaining = existing.filterNot { it.id == profileId }
+        val nextActive = if(activeTaskProfileId == profileId) null else activeTaskProfileId
+        persistTaskProfiles(preset, taskId, remaining, nextActive)
+        notify("已删除方案：${removed.name}")
+    }
+
     fun loadEditor(id: String) {
         val preset = activePreset
         editorPreset = preset
         editing = id; definition = null; editorError = ""
+        val loadedProfiles = if(id != "GlobalGame" && id != "Script") readTaskProfiles(preset, id) else emptyList()
+        val loadedActive = if(loadedProfiles.isNotEmpty()) {
+            val savedId = profilePrefs.getString(activeProfileStorageKey(preset, id), null)
+            if(loadedProfiles.any { it.id == savedId }) savedId else null
+        } else null
+        taskProfiles = loadedProfiles
+        activeTaskProfileId = loadedActive
         executor.submit {
             try {
                 val module = engine(); val value = JSONObject(module.callAttr("task_config", id, preset).toString())
