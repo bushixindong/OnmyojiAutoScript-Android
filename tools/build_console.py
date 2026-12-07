@@ -608,7 +608,10 @@ class BuildManager:
 
                 if sid == "export":
                     engine_dir = opts.get("engineDir") or DEFAULT_ENGINE_DIR
-                    code = self._run_cmd([DEFAULT_PYTHON, str(ROOT / "tools" / "export-runtime.py"), "--source", engine_dir], env)
+                    export_cmd = [DEFAULT_PYTHON, str(ROOT / "tools" / "export-runtime.py"), "--source", engine_dir]
+                    if any(s["id"] == "build" for s in self._steps):
+                        export_cmd.append("--same-as-app")
+                    code = self._run_cmd(export_cmd, env)
                     if code != 0:
                         self._set_step(idx, "failed")
                         ok = False

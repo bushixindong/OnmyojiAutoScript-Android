@@ -79,10 +79,11 @@ jobs:
           app_ver = re.search(r'versionName\s*=\s*"([^"]+)"', gradle).group(1)
           app_code = int(re.search(r'versionCode\s*=\s*(\d+)', gradle).group(1))
           sha = hashlib.sha256(Path('dist/update/oas-runtime.zip').read_bytes()).hexdigest()
+          rt_ver = str(json.loads(Path('dist/update/manifest.json').read_text(encoding='utf-8')).get('runtimeVersion', '') or '').strip() or app_ver
           repo = os.environ['REPO_NAME']
           base = f'https://github.com/{repo}/releases/latest/download'
           payload = {
-              'runtimeVersion': datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=8))).strftime('%Y.%m.%d.%H%M'),
+              'runtimeVersion': rt_ver,
               'runtimeArchiveUrl': f'{base}/oas-runtime.zip',
               'runtimeSha256': sha,
               'runtimeManifestUrl': f'{base}/manifest.json',

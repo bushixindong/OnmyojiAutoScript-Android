@@ -30,23 +30,36 @@ class RuntimeUpdaterTest {
     }
 
     @Test
-    fun fallbackProtectionAppliesForBothAutoSwitchAndManualFallbackUrl() {
+    fun downgradeProtectionAppliesToRemoteSourcesAndAllowsLanDebug() {
         assertTrue(RuntimeUpdater.shouldProtectAgainstDowngrade(RuntimeUpdater.FALLBACK_MANIFEST_URL, autoSwitchedToFallback = false))
         assertTrue(RuntimeUpdater.shouldProtectAgainstDowngrade("https://gitcode.com/kongdr418/oasa-releases/releases/download/latest/update.json", autoSwitchedToFallback = false))
         assertTrue(RuntimeUpdater.shouldProtectAgainstDowngrade("https://file-cdn.gitcode.com/11492580/releases/abc/update.json", autoSwitchedToFallback = false))
         assertTrue(RuntimeUpdater.shouldProtectAgainstDowngrade(RuntimeUpdater.DEFAULT_MANIFEST_URL, autoSwitchedToFallback = true))
-        assertFalse(RuntimeUpdater.shouldProtectAgainstDowngrade(RuntimeUpdater.DEFAULT_MANIFEST_URL, autoSwitchedToFallback = false))
+        assertTrue(RuntimeUpdater.shouldProtectAgainstDowngrade(RuntimeUpdater.DEFAULT_MANIFEST_URL, autoSwitchedToFallback = false))
+        assertFalse(RuntimeUpdater.shouldProtectAgainstDowngrade("http://192.168.1.10:8766/update/update.json", autoSwitchedToFallback = false))
+        assertFalse(RuntimeUpdater.shouldProtectAgainstDowngrade("http://127.0.0.1:8766/update/update.json", autoSwitchedToFallback = false))
         assertFalse(RuntimeUpdater.isFallbackSiteUrl("https://gitcode.com.evil.com/kongdr418/oasa-releases/releases/download/latest/update.json"))
     }
 
     @Test
-    fun fallbackRejectsOlderOrEqualRuntimeVersionWhenLocalIsComparable() {
-        assertFalse(RuntimeUpdater.isAcceptableRuntimeVersion("2026.11.27.0800", "2026.11.26.2217", protectDowngrade = true))
-        assertFalse(RuntimeUpdater.isAcceptableRuntimeVersion("2026.11.26.2217", "2026.11.26.2217", protectDowngrade = true))
-        assertFalse(RuntimeUpdater.isAcceptableRuntimeVersion("2026.11.26.2217", "unknown", protectDowngrade = true))
-        assertTrue(RuntimeUpdater.isAcceptableRuntimeVersion("2026.11.26.2217", "2026.11.27.0800", protectDowngrade = true))
-        assertTrue(RuntimeUpdater.isAcceptableRuntimeVersion("内置 (1.0.3)", "2026.11.26.2217", protectDowngrade = true))
-        assertTrue(RuntimeUpdater.isAcceptableRuntimeVersion("2026.11.27.0800", "2026.11.26.2217", protectDowngrade = false))
+    fun versionComparisonPreventsDowngradeAndRejectsLegacyTimestampOverSemver() {
+        // 语义版本正常递增与防降级
+        assertTrue(RuntimeUpdater.isAcceptableRuntimeVersion("1.0.6.2", "1.0.6.3", protectDowngrade = true))
+        assertFalse(RuntimeUpdater.isAcceptableRuntimeVersion("1.0.6.3", "1.0.6.3", protectDowngrade = true))
+        assertFalse(RuntimeUpdater.isAcceptableRuntimeVersion("1.0.6.3", "1.0.6.2", protectDowngrade = true))
+        assertFalse(RuntimeUpdater.isAcceptableRuntimeVersion("1.0.6.3 (内置)", "1.0.6.3", protectDowngrade = true))
+        assertTrue(RuntimeUpdater.isAcceptableRuntimeVersion("1.0.6.3 (内置)", "1.0.6.4", protectDowngrade = true))
+        assertTrue(RuntimeUpdater.isAcceptableRuntimeVersion("内置 (1.0.6.2)", "1.0.6.3", protectDowngrade = true))
+        assertFalse(RuntimeUpdater.isAcceptableRuntimeVersion("1.0.6.3", "unknown", protectDowngrade = true))
+
+        // 严禁旧时间戳版本 (2026.xx.xx.xxxx) 覆盖现代语义版本，但允许旧时间戳迁移到新语义版本
+        assertFalse(RuntimeUpdater.isAcceptableRuntimeVersion("1.0.6.3", "2026.12.07.2301", protectDowngrade = true))
+        assertFalse(RuntimeUpdater.isAcceptableRuntimeVersion("1.0.6.3", "2026.12.07.2301", protectDowngrade = false))
+        assertTrue(RuntimeUpdater.isAcceptableRuntimeVersion("2026.12.07.2301", "1.0.6.3", protectDowngrade = true))
+
+        // 局域网调试源允许同版本不同 SHA 覆盖，但仍禁止版本倒退
+        assertTrue(RuntimeUpdater.isAcceptableRuntimeVersion("1.0.6.3", "1.0.6.3", protectDowngrade = false))
+        assertFalse(RuntimeUpdater.isAcceptableRuntimeVersion("1.0.6.3", "1.0.6.2", protectDowngrade = false))
     }
 
     @Test

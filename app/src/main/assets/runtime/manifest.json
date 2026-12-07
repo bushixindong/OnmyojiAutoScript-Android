@@ -1,5 +1,5 @@
 {
-  "runtimeVersion": "1.0.6.2",
+  "runtimeVersion": "1.0.6.3",
   "tasks": [
     "AbyssShadows",
     "ActivityShikigami",
@@ -72,7 +72,7 @@
     "tasks/Component/SwitchAccount/switch_account.py": "from adbutils import device",
     "tasks/Quiz/script_task.py": "from module.device.screenshot import Screenshot"
   },
-  "archiveSha256": "092c0440e38246824031df1e79cb42bcbf619d066603a7b93c435a74ed926308",
+  "archiveSha256": "95030245a29888c0cc50c027ebe82300fb6817ca0b72f606a87862da27271774",
   "thirdPartyImports": [
     "Crypto",
     "PIL",

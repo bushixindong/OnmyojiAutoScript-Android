@@ -125,7 +125,7 @@ class OasController(private val activity: Activity) {
     var incomeHistoryDays by mutableIntStateOf(30); private set
     var incomeLoading by mutableStateOf(false); private set
     var incomeError by mutableStateOf(""); private set
-    var localRuntimeVersion by mutableStateOf(RuntimeUpdater.localRuntimeInfo(activity).version); private set
+    var localRuntimeVersion by mutableStateOf(RuntimeUpdater.localRuntimeInfo(activity).displayLabel); private set
     var updateManifestUrl by mutableStateOf(preferences.getString("updateManifestUrl", RuntimeUpdater.DEFAULT_MANIFEST_URL) ?: RuntimeUpdater.DEFAULT_MANIFEST_URL); private set
     var updateMirrorPrefix by mutableStateOf(preferences.getString("updateMirrorPrefix", "") ?: ""); private set
     var remoteUpdate by mutableStateOf<RemoteUpdateInfo?>(null); private set
@@ -160,7 +160,12 @@ class OasController(private val activity: Activity) {
     }
 
     private fun ui(action: () -> Unit) { activity.runOnUiThread { if(!disposed) action() } }
-    private fun engine(): PyObject = TaskEngine.initialize(activity, PythonHost(session, gamePackage))
+    private fun engine(): PyObject {
+        val mod = TaskEngine.initialize(activity, PythonHost(session, gamePackage))
+        val refreshed = RuntimeUpdater.localRuntimeInfo(activity).displayLabel
+        if(refreshed != localRuntimeVersion) ui { localRuntimeVersion = refreshed }
+        return mod
+    }
     private fun selectedPreset() = preferences.getString("activePreset", "android") ?: "android"
     private fun cachedTasks(preset: String) =
         runCatching { preferences.getTaskSummary(preset)?.let { parseTasks(it, preset) } }.getOrNull().orEmpty()
@@ -1037,7 +1042,8 @@ class OasController(private val activity: Activity) {
                     info.hasAppUpdate -> "发现新版 APK：${info.appVersion}$suffix"
                     else -> "当前脚本与客户端均为最新版本$suffix"
                 }
-                ui { remoteUpdate = info; updateStatus = status; updateBusy = false }
+                val refreshedLocal = RuntimeUpdater.localRuntimeInfo(activity).displayLabel
+                ui { localRuntimeVersion = refreshedLocal; remoteUpdate = info; updateStatus = status; updateBusy = false }
             } catch(problem: Throwable) {
                 ui { updateStatus = problem.message ?: "检查更新失败"; updateBusy = false }
             }
@@ -1054,7 +1060,7 @@ class OasController(private val activity: Activity) {
                 RuntimeUpdater.applyRuntimeUpdate(activity, info, mirror) { pct, text ->
                     ui { updateProgress = pct; updateStatus = text }
                 }
-                val refreshed = RuntimeUpdater.localRuntimeInfo(activity).version
+                val refreshed = RuntimeUpdater.localRuntimeInfo(activity).displayLabel
                 ui {
                     localRuntimeVersion = refreshed
                     remoteUpdate = info.copy(hasRuntimeUpdate = false)

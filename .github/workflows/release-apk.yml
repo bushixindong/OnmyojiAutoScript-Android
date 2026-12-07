@@ -87,7 +87,7 @@ jobs:
                       target.write_bytes(zf.read(member.filename))
           PY
           rm -f /tmp/prev-runtime.zip
-          python3 tools/export-runtime.py --source upstream-oas
+          python3 tools/export-runtime.py --source upstream-oas --same-as-app
 
       - name: Decode release signing keystore (if configured)
         env:
@@ -149,10 +149,11 @@ jobs:
           shutil.copy2(zip_src, upd / 'oas-runtime.zip')
           shutil.copy2(man_src, upd / 'manifest.json')
           rt_sha = hashlib.sha256(zip_src.read_bytes()).hexdigest()
+          rt_ver = str(json.loads(man_src.read_text(encoding='utf-8')).get('runtimeVersion', '') or '').strip() or app_ver
           repo = os.environ['REPO_NAME']
           base = f'https://github.com/{repo}/releases/latest/download'
           payload = {
-              'runtimeVersion': datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=8))).strftime('%Y.%m.%d.%H%M'),
+              'runtimeVersion': rt_ver,
               'runtimeArchiveUrl': f'{base}/oas-runtime.zip',
               'runtimeSha256': rt_sha,
               'runtimeManifestUrl': f'{base}/manifest.json',

@@ -310,10 +310,29 @@ def _normalize_android_device(settings,create=False):
     if changed:settings.save()
     return settings
 
+def _prune_invalid_config_fields(saved, errors):
+    pruned=[]
+    for err in errors:
+        loc=err.get('loc') or ()
+        if not loc:continue
+        cursor=saved
+        ok=True
+        for key in loc[:-1]:
+            if isinstance(cursor,dict) and key in cursor:
+                cursor=cursor[key]
+            else:
+                ok=False;break
+        last=loc[-1]
+        if ok and isinstance(cursor,dict) and last in cursor:
+            bad_val=cursor.pop(last)
+            pruned.append(f"{'.'.join(str(x) for x in loc)}={bad_val!r}")
+    return pruned
+
 def _load_config(name):
     from module.config.config import Config
     path=_root/'config'/f'{name}.json'
     exists=path.is_file()
+    saved=None
     if exists:
         saved=json.loads(path.read_text(encoding='utf-8-sig'))
         device=saved.get('script',{}).get('device',{})
@@ -324,7 +343,18 @@ def _load_config(name):
             device['screenshot_method']='ADB';changed=True
         if changed:
             path.write_text(json.dumps(saved,ensure_ascii=False,indent=2),encoding='utf-8')
-    return _normalize_android_device(Config(name),create=not exists)
+    try:
+        return _normalize_android_device(Config(name),create=not exists)
+    except Exception as err:
+        errors=err.errors() if hasattr(err,'errors') and callable(err.errors) else None
+        if exists and saved is not None and errors:
+            sys.stderr.write(f"[OASA] ConfigModel validation error for {name}: {err}\n")
+            pruned=_prune_invalid_config_fields(saved,errors)
+            if pruned:
+                sys.stderr.write(f"[OASA] Auto-reset invalid config fields for {name}: {', '.join(pruned)}\n")
+                path.write_text(json.dumps(saved,ensure_ascii=False,indent=2),encoding='utf-8')
+                return _normalize_android_device(Config(name),create=False)
+        raise
 
 def config(preset=None):
     global _config

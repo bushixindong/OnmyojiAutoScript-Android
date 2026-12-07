@@ -12,7 +12,14 @@ import java.security.MessageDigest
 import java.util.Locale
 import java.util.zip.ZipInputStream
 
-data class LocalRuntimeInfo(val version: String, val sha256: String)
+data class LocalRuntimeInfo(
+    val version: String,
+    val sha256: String,
+    val isHotUpdated: Boolean = false
+) {
+    val displayLabel: String
+        get() = if(isHotUpdated) version else "$version (内置)"
+}
 
 data class RemoteUpdateInfo(
     val runtimeVersion: String,
@@ -48,7 +55,13 @@ object RuntimeUpdater {
     internal class SlowDownloadException(message: String) : Exception(message)
 
     internal fun parseComparableVersion(version: String): List<Long>? {
-        val trimmed = version.trim().removePrefix("v").removePrefix("V")
+        var trimmed = version.trim()
+        if(trimmed.startsWith("内置 (") && trimmed.endsWith(")")) {
+            trimmed = trimmed.removePrefix("内置 (").removeSuffix(")").trim()
+        } else if(trimmed.endsWith(" (内置)")) {
+            trimmed = trimmed.removeSuffix(" (内置)").trim()
+        }
+        trimmed = trimmed.removePrefix("v").removePrefix("V").trim()
         if(trimmed.isEmpty()) return null
         val parts = trimmed.split('.')
         if(parts.size < 2) return null
@@ -58,6 +71,10 @@ object RuntimeUpdater {
             nums.add(part.toLongOrNull() ?: return null)
         }
         return nums
+    }
+
+    internal fun isLegacyTimestampVersion(parts: List<Long>): Boolean {
+        return parts.size >= 3 && parts[0] >= 2000L
     }
 
     internal fun compareVersions(a: List<Long>, b: List<Long>): Int {
@@ -70,6 +87,19 @@ object RuntimeUpdater {
         return 0
     }
 
+    internal fun isLanDebugUrl(url: String): Boolean {
+        return try {
+            val host = URL(url.trim()).host.lowercase(Locale.ROOT)
+            host == "localhost" ||
+                host == "127.0.0.1" ||
+                host.startsWith("192.168.") ||
+                host.startsWith("10.") ||
+                Regex("^172\\.(1[6-9]|2\\d|3[0-1])\\.").containsMatchIn(host)
+        } catch(_: Throwable) {
+            false
+        }
+    }
+
     internal fun isFallbackSiteUrl(url: String): Boolean {
         val lower = url.trim().lowercase(Locale.ROOT)
         val base = FALLBACK_SITE_BASE.lowercase(Locale.ROOT)
@@ -80,14 +110,23 @@ object RuntimeUpdater {
     }
 
     internal fun shouldProtectAgainstDowngrade(effectiveManifestUrl: String, autoSwitchedToFallback: Boolean): Boolean {
-        return autoSwitchedToFallback || isFallbackSiteUrl(effectiveManifestUrl)
+        if(autoSwitchedToFallback || isFallbackSiteUrl(effectiveManifestUrl)) return true
+        return !isLanDebugUrl(effectiveManifestUrl)
     }
 
     internal fun isAcceptableRuntimeVersion(localVersion: String, remoteVersion: String, protectDowngrade: Boolean): Boolean {
-        if(!protectDowngrade) return true
-        val localParts = parseComparableVersion(localVersion) ?: return true
-        val remoteParts = parseComparableVersion(remoteVersion) ?: return false
-        return compareVersions(remoteParts, localParts) > 0
+        val localParts = parseComparableVersion(localVersion)
+        val remoteParts = parseComparableVersion(remoteVersion)
+        if(remoteParts == null) return !protectDowngrade
+        if(localParts == null) return !isLegacyTimestampVersion(remoteParts)
+        val localIsTs = isLegacyTimestampVersion(localParts)
+        val remoteIsTs = isLegacyTimestampVersion(remoteParts)
+        // 禁止已废弃的 YYYY.MM.DD.HHMM 时间戳版本覆盖现代语义版本（如 1.0.6.3）
+        if(!localIsTs && remoteIsTs) return false
+        // 允许从旧时间戳版本平滑迁移至现代语义版本
+        if(localIsTs && !remoteIsTs) return true
+        val cmp = compareVersions(remoteParts, localParts)
+        return if(protectDowngrade) cmp > 0 else cmp >= 0
     }
 
     internal fun isManifestArchiveShaMatched(manifestArchiveSha: String?, expectedSha256: String): Boolean {
@@ -153,21 +192,33 @@ object RuntimeUpdater {
 
     fun localRuntimeInfo(context: Context): LocalRuntimeInfo {
         val root = File(context.filesDir, "oas-engine")
+        val marker = File(root, ".source-sha256")
+        val markerSha = if(marker.isFile) try { marker.readText(Charsets.UTF_8).trim() } catch(_: Exception) { "" } else ""
         val hot = File(root, ".hot-update.json")
         if(hot.isFile) {
             try {
                 val obj = JSONObject(hot.readText(Charsets.UTF_8))
+                val baseCode = obj.optInt("baseApkVersionCode", -1)
                 val sha = obj.optString("archiveSha256", "").trim()
                 val ver = obj.optString("runtimeVersion", "").trim()
-                if(sha.isNotEmpty()) return LocalRuntimeInfo(ver.ifBlank { "已热更" }, sha)
+                // 仅当热更属于当前 APK 版本且与当前解包目录 SHA 一致时才生效，防止覆盖安装新 APK 后仍显示旧热更版本
+                if(baseCode == BuildConfig.VERSION_CODE && sha.isNotEmpty() && (markerSha.isEmpty() || markerSha.equals(sha, ignoreCase = true))) {
+                    return LocalRuntimeInfo(ver.ifBlank { BuildConfig.VERSION_NAME }, sha, isHotUpdated = true)
+                }
             } catch(_: Exception) { }
         }
-        val marker = File(root, ".source-sha256")
-        val sha = if(marker.isFile) try { marker.readText(Charsets.UTF_8).trim() } catch(_: Exception) { "" } else ""
-        val fallbackSha = if(sha.isNotEmpty()) sha else try {
-            context.assets.open("runtime/manifest.json").use { JSONObject(it.readBytes().decodeToString()).optString("archiveSha256", "") }
-        } catch(_: Exception) { "" }
-        return LocalRuntimeInfo("内置 (${BuildConfig.VERSION_NAME})", fallbackSha)
+        var bundledSha = ""
+        var bundledVer = ""
+        try {
+            context.assets.open("runtime/manifest.json").use {
+                val obj = JSONObject(it.readBytes().decodeToString())
+                bundledSha = obj.optString("archiveSha256", "").trim()
+                bundledVer = obj.optString("runtimeVersion", "").trim()
+            }
+        } catch(_: Exception) { }
+        val effectiveSha = bundledSha.ifEmpty { markerSha }
+        val effectiveVer = bundledVer.ifBlank { BuildConfig.VERSION_NAME }
+        return LocalRuntimeInfo(effectiveVer, effectiveSha, isHotUpdated = false)
     }
 
     private fun applyMirror(rawUrl: String, mirrorPrefix: String): String {

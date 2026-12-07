@@ -29,7 +29,7 @@ def _bump_ver(text: str) -> str:
     return '.'.join(parts)
 
 
-def _resolve_runtime_version(root: Path, destination: Path, explicit: str | None) -> str:
+def _resolve_runtime_version(root: Path, destination: Path, explicit: str | None, same_as_app: bool = False) -> str:
     if explicit and explicit.strip():
         return explicit.strip()
     app_ver = ''
@@ -38,6 +38,8 @@ def _resolve_runtime_version(root: Path, destination: Path, explicit: str | None
         m = re.search(r'versionName\s*=\s*"([^"]+)"', gradle_path.read_text(encoding='utf-8'))
         if m:
             app_ver = m.group(1).strip()
+    if same_as_app and app_ver:
+        return app_ver
     prev_ver = ''
     manifest_path = destination / 'manifest.json'
     if manifest_path.is_file():
@@ -54,6 +56,7 @@ def _resolve_runtime_version(root: Path, destination: Path, explicit: str | None
 parser=argparse.ArgumentParser()
 parser.add_argument('--source',required=True,type=Path)
 parser.add_argument('--runtime-version',default=None,help='Explicit runtimeVersion; defaults to auto-incrementing manifest/app versionName')
+parser.add_argument('--same-as-app',action='store_true',help='Use app/build.gradle.kts versionName directly without auto-bumping (for APK builds)')
 args=parser.parse_args()
 source=args.source.resolve()
 root=Path(__file__).resolve().parents[1]
@@ -95,7 +98,7 @@ with zipfile.ZipFile(destination/'oas-runtime.zip','w',compression=zipfile.ZIP_D
                 if isinstance(node,ast.Import):imports.update(item.name.split('.')[0] for item in node.names)
                 elif isinstance(node,ast.ImportFrom) and node.level==0 and node.module:imports.add(node.module.split('.')[0])
 tasks=sorted(path.parent.name for path in (source/'tasks').glob('*/script_task.py'))
-runtime_version=_resolve_runtime_version(root,destination,args.runtime_version)
+runtime_version=_resolve_runtime_version(root,destination,args.runtime_version,same_as_app=args.same_as_app)
 report=dict(runtimeVersion=runtime_version,tasks=tasks,taskCount=len(tasks),fileCount=len(manifest),unpackedBytes=sum(item['size'] for item in manifest),
             portabilityEdits={name:line.decode() for name,line in removed_imports.items()},
             archiveSha256=hashlib.sha256((destination/'oas-runtime.zip').read_bytes()).hexdigest(),
