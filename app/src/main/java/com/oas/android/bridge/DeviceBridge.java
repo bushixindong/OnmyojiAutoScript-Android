@@ -877,6 +877,9 @@ public final class DeviceBridge extends IDeviceBridge.Stub {
         });
     }
 
+    private static final int INJECT_MODE_ASYNC = 0;
+    private volatile boolean touchVerified;
+
     private float clampX(float x) {
         return Math.max(0f, Math.min(frameWidth - 1f, x));
     }
@@ -910,15 +913,11 @@ public final class DeviceBridge extends IDeviceBridge.Stub {
             );
             try {
                 setDisplay.invoke(event, displayId);
-                inject.invoke(input, event, 0);
+                inject.invoke(input, event, INJECT_MODE_ASYNC);
             } finally { event.recycle(); }
             return;
         }
-        int[] backoffMs = {0, 80, 160, 0};
-        int[] modes = {2, 2, 2, 0};
-        boolean ok = false;
-        for (int attempt = 0; attempt < modes.length; attempt++) {
-            if (backoffMs[attempt] > 0) SystemClock.sleep(backoffMs[attempt]);
+        for (int attempt = 0; attempt < 3; attempt++) {
             if (action == MotionEvent.ACTION_DOWN && attempt > 0) {
                 // Android 15 InputVerifier rejects subsequent ACTION_DOWN permanently if a prior
                 // injection left pointer 0 stuck down on DeviceId(-1); clear it with ACTION_CANCEL.
@@ -930,7 +929,7 @@ public final class DeviceBridge extends IDeviceBridge.Stub {
                 );
                 try {
                     setDisplay.invoke(cancel, displayId);
-                    inject.invoke(input, cancel, 0);
+                    inject.invoke(input, cancel, INJECT_MODE_ASYNC);
                 } catch (Throwable ignored) {
                 } finally { cancel.recycle(); }
                 SystemClock.sleep(15);
@@ -944,13 +943,18 @@ public final class DeviceBridge extends IDeviceBridge.Stub {
             );
             try {
                 setDisplay.invoke(event, displayId);
-                ok = Boolean.TRUE.equals(inject.invoke(input, event, modes[attempt]));
+                if (Boolean.TRUE.equals(inject.invoke(input, event, INJECT_MODE_ASYNC))) {
+                    touchVerified = true;
+                    return;
+                }
             } finally { event.recycle(); }
-            if (ok) break;
+            if (action == MotionEvent.ACTION_CANCEL) return;
+            if (attempt < 2) SystemClock.sleep(80L * (attempt + 1));
         }
-        if (!ok) {
-            throw new IllegalStateException("系统拒绝触控，请检查 USB 调试安全设置");
+        if (touchVerified) {
+            throw new IllegalStateException("触控被系统临时拒绝（可能因息屏、锁屏或焦点切换），请重试");
         }
+        throw new IllegalStateException("系统拒绝触控，请检查 USB 调试安全设置");
     }
 
     @Override public void spawnShellBridge(String apkPath, String token) {
