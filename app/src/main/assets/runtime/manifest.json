@@ -1,5 +1,5 @@
 {
-  "runtimeVersion": "1.0.5.25",
+  "runtimeVersion": "1.0.6.1",
   "tasks": [
     "AbyssShadows",
     "ActivityShikigami",
@@ -66,13 +66,13 @@
     "WeeklyTrifles"
   ],
   "taskCount": 63,
-  "fileCount": 4227,
-  "unpackedBytes": 76260821,
+  "fileCount": 4311,
+  "unpackedBytes": 82150394,
   "portabilityEdits": {
     "tasks/Component/SwitchAccount/switch_account.py": "from adbutils import device",
     "tasks/Quiz/script_task.py": "from module.device.screenshot import Screenshot"
   },
-  "archiveSha256": "ca82bb42103440da4f3e3c15bc031cbf1c3366603616c57d9ec222b4f8122e53",
+  "archiveSha256": "1e006e0fca0ddb7ab99c4a6965de34fb7106766e2360047a88d0a7a8bb457d43",
   "thirdPartyImports": [
     "Crypto",
     "PIL",
@@ -896,8 +896,8 @@
     },
     {
       "path": "module/server/annotator_rule_schema.py",
-      "size": 9130,
-      "sha256": "aa1652559c702f99dd81e69ffac3c2bfe1e9f0f4843782813f54b3512e9720f1"
+      "size": 8891,
+      "sha256": "0eeb618b8a43fb39924ae9bb378a2c3b41425a8e0fe148f4d4c693029a600418"
     },
     {
       "path": "module/server/api_logger.py",
@@ -3226,13 +3226,13 @@
     },
     {
       "path": "tasks/BondlingFairyland/config.py",
-      "size": 5875,
-      "sha256": "63b3988d20cd3519654623d30ff8b0171209ee7d3d848b083dbe12d89190c957"
+      "size": 6272,
+      "sha256": "e0e761a9a546f56c7f3ec057b43d3a0cde67b8ee9c392fd68ee56803ad874cb8"
     },
     {
       "path": "tasks/BondlingFairyland/script_task.py",
-      "size": 44080,
-      "sha256": "94b262cf47b25386c46886e54504a1e64b54cbaebfe62377a3772d52eb2cb7b5"
+      "size": 46934,
+      "sha256": "7ff623a0972c85c95ca97b10dc34000662b992f0ff1ce95236470af470c9c9b2"
     },
     {
       "path": "tasks/BondlingFairyland/stone/buy_add.png",
@@ -10007,7 +10007,7 @@
     {
       "path": "tasks/Component/GeneralBattle/assets.py",
       "size": 12525,
-      "sha256": "b8ca35466fefb08f4643e2cb3d0a131182b7d7da267b31fa90d7e0a270f809eb"
+      "sha256": "c60136706af3e247d4a899defa7f945cf9ce1d21719051ad3de62e9a4d625089"
     },
     {
       "path": "tasks/Component/GeneralBattle/config_general_battle.py",
@@ -10017,7 +10017,7 @@
     {
       "path": "tasks/Component/GeneralBattle/gb/click.json",
       "size": 3584,
-      "sha256": "7a2f45717b4b03d45b7808e7736345a5e0bf79be90e2c6de5594a38cf11874f9"
+      "sha256": "bd3e0a34502186faacfde8a1e0e7e5095bc05e54bf4522e8aa4e0fc5d576142e"
     },
     {
       "path": "tasks/Component/GeneralBattle/gb/gb_battle_info.png",
@@ -10201,8 +10201,8 @@
     },
     {
       "path": "tasks/Component/GeneralBattle/gb/img_supplement.json",
-      "size": 1059,
-      "sha256": "0f7126771586198de609a21e6269f9a775a8f83517c3c4ab5344e3ada69ffaf8"
+      "size": 1022,
+      "sha256": "fe3fb361f34a8c392cea291aea298983c43ff2c820c1e9b4a6146883e646b67a"
     },
     {
       "path": "tasks/Component/GeneralBattle/gb/ocr.json",
@@ -10331,8 +10331,8 @@
     },
     {
       "path": "tasks/Component/GeneralInvite/general_invite.py",
-      "size": 43783,
-      "sha256": "88f790141fb2ac86d013e026e7849bce3444ca9036d2e8992e2a4c1d9ea04460"
+      "size": 43933,
+      "sha256": "f6fccda4261e74c0981b36eec48a307719a17106dd8c71b6a659452ea7209461"
     },
     {
       "path": "tasks/Component/GeneralInvite/gi/gi_add_1.png",
@@ -11536,8 +11536,8 @@
     },
     {
       "path": "tasks/DailyTrifles/dt/image_pickup_email.json",
-      "size": 1869,
-      "sha256": "16402fad13916c745a6f817fbb6f74f0a54362f858432c46994241e8bec9f5cf"
+      "size": 1805,
+      "sha256": "338fca4b90ad092585dff9941e8ddc759fc0cbe77d255ff78c0705e3be70731f"
     },
     {
       "path": "tasks/DailyTrifles/dt/ocr.json",
@@ -11616,8 +11616,8 @@
     },
     {
       "path": "tasks/DailyTrifles/script_task.py",
-      "size": 32318,
-      "sha256": "3bc08cd960cca269eb92be19aa40b3f6f785d3acfe90579cf6c4384e06ffc933"
+      "size": 33782,
+      "sha256": "ffe588774e761ca8fcd5d89ef6ed7bcb43d1e308f60f269d8a40bcc179383d97"
     },
     {
       "path": "tasks/DailyTrifles/store/image.json",
@@ -12551,8 +12551,8 @@
     },
     {
       "path": "tasks/DraftDuel/assets.py",
-      "size": 17398,
-      "sha256": "221fdb21f3954e5bbad9ec095dbfa1b571c3d6a890468c3fa81df37cfa724f62"
+      "size": 22291,
+      "sha256": "4fe0823a69b7e428189fe47e5aa49bf994de252029b7c64ae971957aaba5cfc4"
     },
     {
       "path": "tasks/DraftDuel/config.py",
@@ -12560,9 +12560,399 @@
       "sha256": "27ef5b2003c829e4eca70e95e84ec186a727b7c9429e16ebd8599e099d21cf60"
     },
     {
+      "path": "tasks/DraftDuel/data/soul_icons/manifest.json",
+      "size": 13398,
+      "sha256": "d032b7a2ead98602247f1d3aa117dbf3e8174c3fc43dbbf41ef332c402ad36d0"
+    },
+    {
+      "path": "tasks/DraftDuel/data/soul_icons/三味.webp",
+      "size": 7274,
+      "sha256": "edb46bd2ff6029ba87dd64811163ec861956644c900dd8e62c18e06abf1517ed"
+    },
+    {
+      "path": "tasks/DraftDuel/data/soul_icons/伤魂鸟.webp",
+      "size": 6854,
+      "sha256": "1683bb24c79299cd7e6b40d519846d41ab43f406e73d8729cf589a6026cadac3"
+    },
+    {
+      "path": "tasks/DraftDuel/data/soul_icons/元兴寺.webp",
+      "size": 2428,
+      "sha256": "e5aabad1e7931e9b6a584662e2bdd5dc6138700f9f45dc58a0fbfc94745f953c"
+    },
+    {
+      "path": "tasks/DraftDuel/data/soul_icons/八咫镜.webp",
+      "size": 2246,
+      "sha256": "2f6a32fbd3aa50291d6739d8ec2d057d16adad15d2f00f29b5241cb29825f60c"
+    },
+    {
+      "path": "tasks/DraftDuel/data/soul_icons/共潜.webp",
+      "size": 3410,
+      "sha256": "978c1582b4fa7dc22d2430d0e517f34d23596733c20ea34a6d4e7539a0e1d9d5"
+    },
+    {
+      "path": "tasks/DraftDuel/data/soul_icons/兵主部.webp",
+      "size": 3232,
+      "sha256": "47d2e31d3256ca1c45773a36f450bce6da18de79aeb4bdb736ca445772df382f"
+    },
+    {
+      "path": "tasks/DraftDuel/data/soul_icons/出世螺.webp",
+      "size": 3728,
+      "sha256": "691b5f259d96a1671fecef2ecb0e4b58e9351a3508a28e8417319e192de28e8d"
+    },
+    {
+      "path": "tasks/DraftDuel/data/soul_icons/反枕.webp",
+      "size": 6270,
+      "sha256": "01733b6deb403aa7a10d032208de67af273313c466f5556f6d332d91a232c513"
+    },
+    {
+      "path": "tasks/DraftDuel/data/soul_icons/叠叩.webp",
+      "size": 2162,
+      "sha256": "022b6e65b7b566ab814bbfa3f4f1e206671bab91d340aabd4d9a25ef22a0b431"
+    },
+    {
+      "path": "tasks/DraftDuel/data/soul_icons/土蜘蛛.webp",
+      "size": 2938,
+      "sha256": "2e2494f09de021ad8e1c8953369792dd6f85745acb34be229bb84d93c39c8ca4"
+    },
+    {
+      "path": "tasks/DraftDuel/data/soul_icons/地藏像.webp",
+      "size": 5600,
+      "sha256": "aef84c65999704cb2041c815c435bbd7bf1e765b2a2e7bedb33c4703f941b719"
+    },
+    {
+      "path": "tasks/DraftDuel/data/soul_icons/地震鲶.webp",
+      "size": 3830,
+      "sha256": "605a7119eaa28094f9ce31cc2cf4d7baeb5366234cd9cbfa81c91bf920d14b3d"
+    },
+    {
+      "path": "tasks/DraftDuel/data/soul_icons/夜啼石.webp",
+      "size": 2428,
+      "sha256": "d108702de5a16145ac1fbbea30062be44823ae68bcc10610865c97478d5ec0ee"
+    },
+    {
+      "path": "tasks/DraftDuel/data/soul_icons/夜荒魂.webp",
+      "size": 2856,
+      "sha256": "e353b39409136024ff4ebc6970aa043231b504d329ab112fcdd5d4d020e394ca"
+    },
+    {
+      "path": "tasks/DraftDuel/data/soul_icons/夜送犬.webp",
+      "size": 3108,
+      "sha256": "b655184d363d2b7e6f9fd0c49096736cbf4b6602e42b1761ead6cbda6f3187ee"
+    },
+    {
+      "path": "tasks/DraftDuel/data/soul_icons/天羽羽斩.webp",
+      "size": 2876,
+      "sha256": "e94f1e673b24e9b915bc21ae87fcdfd7f9e717c2d310f2a83884e8f449cfff6c"
+    },
+    {
+      "path": "tasks/DraftDuel/data/soul_icons/奉海图.webp",
+      "size": 2250,
+      "sha256": "b29c74b8195ecf05f6f84e78a839b01a5d4c833290cead84e63b97ce237f095d"
+    },
+    {
+      "path": "tasks/DraftDuel/data/soul_icons/尘冢.webp",
+      "size": 2474,
+      "sha256": "d8d2aa21d9122f5ea0c168ae697cfa3bb33ee470ee0271c03e10517e5f92d32d"
+    },
+    {
+      "path": "tasks/DraftDuel/data/soul_icons/幽谷响.webp",
+      "size": 4004,
+      "sha256": "d40b49c6f233805ef699c486056646b3100f5c7b8ae5217adecc7f960c02f3f3"
+    },
+    {
+      "path": "tasks/DraftDuel/data/soul_icons/应声虫.webp",
+      "size": 2400,
+      "sha256": "686f9b2683831ef668a9bf42aa46ad130366b63eb67e93db676c1ff8d57bb390"
+    },
+    {
+      "path": "tasks/DraftDuel/data/soul_icons/御神木.webp",
+      "size": 3320,
+      "sha256": "1ebf91f38e5ae599d49ad323a51fa94627a3a7d637d3a99312bd2401601500d2"
+    },
+    {
+      "path": "tasks/DraftDuel/data/soul_icons/心眼.webp",
+      "size": 6340,
+      "sha256": "3578a9b60656abe5db06b72dcbd98d1fd33f63f03e11525f8feed209406a8978"
+    },
+    {
+      "path": "tasks/DraftDuel/data/soul_icons/恶楼.webp",
+      "size": 3450,
+      "sha256": "ce845a05ad40fa24beeb4516392d686b4d15c7849a56e4c81952fb1ff33618ea"
+    },
+    {
+      "path": "tasks/DraftDuel/data/soul_icons/招财猫.webp",
+      "size": 6472,
+      "sha256": "5ea9c87ad8028b5ea9476fdda0727c4ef6c0c3da1f56f658ef2f293016648a21"
+    },
+    {
+      "path": "tasks/DraftDuel/data/soul_icons/日女巳时.webp",
+      "size": 6738,
+      "sha256": "85d382f7a251f77f230ace84434dc4ca9bcd35af0c08f2ae6a2d285e525f9e88"
+    },
+    {
+      "path": "tasks/DraftDuel/data/soul_icons/月之石.webp",
+      "size": 2270,
+      "sha256": "97c975534409d8687e55141fa0a7668359007d78a8bbaf6fa45f6e7be94bbc9b"
+    },
+    {
+      "path": "tasks/DraftDuel/data/soul_icons/木魅.webp",
+      "size": 6974,
+      "sha256": "4135d600233d9ae8db4877db5043f82b8674ba34b3c02b37e999d2e1e3abd9da"
+    },
+    {
+      "path": "tasks/DraftDuel/data/soul_icons/村正.webp",
+      "size": 3810,
+      "sha256": "358ca5953d1062581135c01b3c62645313a82117e1a169a86f69cd19b1706e5d"
+    },
+    {
+      "path": "tasks/DraftDuel/data/soul_icons/树妖.webp",
+      "size": 6740,
+      "sha256": "db50d2c889cdebc6e9f125ccac501be05edec5eca4507307e4573232554836c8"
+    },
+    {
+      "path": "tasks/DraftDuel/data/soul_icons/油赤子.webp",
+      "size": 2400,
+      "sha256": "c8d0d2bd2061fafc1eb491832ae91b6be699889ab14e814627c1ab815c8aca2a"
+    },
+    {
+      "path": "tasks/DraftDuel/data/soul_icons/海月火玉.webp",
+      "size": 3684,
+      "sha256": "2d6dd9c8ae4311b8becc2304afd88ce5532a4debc81c0ef7c1f2d5ace81290d2"
+    },
+    {
+      "path": "tasks/DraftDuel/data/soul_icons/涂佛.webp",
+      "size": 3000,
+      "sha256": "5be2e2288f4f7a4771234a4f75aee1a417c417d11eb1026a64a1564c914091e7"
+    },
+    {
+      "path": "tasks/DraftDuel/data/soul_icons/涅槃之火.webp",
+      "size": 6522,
+      "sha256": "67d2155e91d74be6b90273dced77b0bd7871f7b9f99c7d42eccbb623406cbea0"
+    },
+    {
+      "path": "tasks/DraftDuel/data/soul_icons/火之车.webp",
+      "size": 2598,
+      "sha256": "66bb2a3d6b2dba7f7a96f2e4389a4d68f74b694d40f9befbddbd94c6c2246704"
+    },
+    {
+      "path": "tasks/DraftDuel/data/soul_icons/火灵.webp",
+      "size": 6780,
+      "sha256": "b92411f243567efe048caaecb1d2eb85294677437c1cd1538124a5ee7bd54a86"
+    },
+    {
+      "path": "tasks/DraftDuel/data/soul_icons/片叶之苇.webp",
+      "size": 2902,
+      "sha256": "b8f8ca2c077a624c46757ffb0f97c80f9e8f610c0ea668fee90c11cc9c946285"
+    },
+    {
+      "path": "tasks/DraftDuel/data/soul_icons/狂骨.webp",
+      "size": 3094,
+      "sha256": "0eacb0166193e4e6438c7910fd1949765441518c2d94542b25e0d7fb91498cf4"
+    },
+    {
+      "path": "tasks/DraftDuel/data/soul_icons/狰.webp",
+      "size": 6450,
+      "sha256": "592f92e22bac99e5ca7d3fa36b083c7fb2e9d6440b8d1494e103311d1cada1b3"
+    },
+    {
+      "path": "tasks/DraftDuel/data/soul_icons/珍珠.webp",
+      "size": 6852,
+      "sha256": "4e8a7e29c41e0d94e2b2e169132655d4d69a61dffd4e7dd7ca1c89e7db767fa4"
+    },
+    {
+      "path": "tasks/DraftDuel/data/soul_icons/破势.webp",
+      "size": 6174,
+      "sha256": "8153e6611f92a6bb2dbf439c8e62d216b41a2ee2a754b07c29a76d0bf62bd226"
+    },
+    {
+      "path": "tasks/DraftDuel/data/soul_icons/神足.webp",
+      "size": 3736,
+      "sha256": "10ab5d260d37fd1cd66816d5893f941012fc9291d8928ffdb8106ac5f5f7f9d0"
+    },
+    {
+      "path": "tasks/DraftDuel/data/soul_icons/稻荷穗箭.webp",
+      "size": 2374,
+      "sha256": "ecf87e6aa1d7c013042fdef83e60681a89afcf7df3557c0d4cc45b51b03953a3"
+    },
+    {
+      "path": "tasks/DraftDuel/data/soul_icons/空蝉.webp",
+      "size": 3380,
+      "sha256": "3d9727bb2a95f01ede4de36927e40dbee1239ccbf6afec3d148f94d8cc3b2e52"
+    },
+    {
+      "path": "tasks/DraftDuel/data/soul_icons/纺缘锤.webp",
+      "size": 2730,
+      "sha256": "b3dfff78a6d9e1804be0dcc10aa52214c609e497043af24e175b8785f1ea845f"
+    },
+    {
+      "path": "tasks/DraftDuel/data/soul_icons/网切.webp",
+      "size": 6684,
+      "sha256": "090848f3b0cc6357d199fec7538c39bcb5f59261e4961e7f9edd2f2cbec74734"
+    },
+    {
+      "path": "tasks/DraftDuel/data/soul_icons/罗刹.webp",
+      "size": 3686,
+      "sha256": "1b0b928bb2a56b842de46de5a6cfbe2b066ea2e27d4a8b2836c60b4d2feec176"
+    },
+    {
+      "path": "tasks/DraftDuel/data/soul_icons/胧车.webp",
+      "size": 4104,
+      "sha256": "bc4e4887683c1729570babc3dd02e4356fd4aae01377d067e5a89b120b9a6624"
+    },
+    {
+      "path": "tasks/DraftDuel/data/soul_icons/荒骷髅.webp",
+      "size": 3166,
+      "sha256": "6ff395f014f1af6775c4f913f3f000cd3d799bed7f248c6f8bff72f5269b98b7"
+    },
+    {
+      "path": "tasks/DraftDuel/data/soul_icons/薙魂.webp",
+      "size": 6040,
+      "sha256": "c1f37f2c28222a3f8416ead31a6e10087ae1124da0a23871df71872dcddac948"
+    },
+    {
+      "path": "tasks/DraftDuel/data/soul_icons/蚌精.webp",
+      "size": 6348,
+      "sha256": "19218ef0641dcd90856f46b1a91c6a3f393901d89ce3fc024a1eff4e75453b47"
+    },
+    {
+      "path": "tasks/DraftDuel/data/soul_icons/蜃气楼.webp",
+      "size": 3634,
+      "sha256": "e2b24749b5626782236752104b3fcf114ceb89a2772cb415882baf7dc4a0f0e4"
+    },
+    {
+      "path": "tasks/DraftDuel/data/soul_icons/蝠翼.webp",
+      "size": 6916,
+      "sha256": "194d0494fa2806591a424796528f1bb5f01ca9b121f0f7d12e4b0638a2601f70"
+    },
+    {
+      "path": "tasks/DraftDuel/data/soul_icons/被服.webp",
+      "size": 6390,
+      "sha256": "c4a60bc249909c350817377084994902cac08bdc08ad56aab9924487cd2bccb6"
+    },
+    {
+      "path": "tasks/DraftDuel/data/soul_icons/要石.webp",
+      "size": 3626,
+      "sha256": "c90dfcfcdab52f61013dbbfab02dc48c5e4b27c0f72fd6e7b3c88c2dc1c0cc10"
+    },
+    {
+      "path": "tasks/DraftDuel/data/soul_icons/见切斩.webp",
+      "size": 3436,
+      "sha256": "76695316ffcb06b5ae41f46b01c27288952ac03e57ecf3f958b7739490cd666f"
+    },
+    {
+      "path": "tasks/DraftDuel/data/soul_icons/见谛道.webp",
+      "size": 3576,
+      "sha256": "3bbd1e08eb59e3665e10b76be8aef0cbde91e4efc3b80491da2fcd0883451cb8"
+    },
+    {
+      "path": "tasks/DraftDuel/data/soul_icons/贝吹坊.webp",
+      "size": 3400,
+      "sha256": "d95c7e63d6dee843094d21258a681e424720de7d0c5b4893abb97eef2741ee90"
+    },
+    {
+      "path": "tasks/DraftDuel/data/soul_icons/轮入道.webp",
+      "size": 7248,
+      "sha256": "814e62ad682b8f4b8b5ebbb56598fdf190bd29b81907e2934499aaebaa8ca4e2"
+    },
+    {
+      "path": "tasks/DraftDuel/data/soul_icons/返魂香.webp",
+      "size": 7176,
+      "sha256": "02fc2ae321b0f33bbf04182191291150d6a4767ab934734a1b82027c7cf0ba66"
+    },
+    {
+      "path": "tasks/DraftDuel/data/soul_icons/遗念火.webp",
+      "size": 3986,
+      "sha256": "465ebe36b3f6c63ba2b4cd8aa9d31a5ff49bbe5648a105b31ab643df9b02d407"
+    },
+    {
+      "path": "tasks/DraftDuel/data/soul_icons/针女.webp",
+      "size": 6384,
+      "sha256": "c720bf75e7bc1363e01f9c26a14b73c5298613bd9e238ad2116d4372693d51fd"
+    },
+    {
+      "path": "tasks/DraftDuel/data/soul_icons/钓瓶火.webp",
+      "size": 2668,
+      "sha256": "7324c0627061bc5fd52d7711cdf8036139de7dc4fea8085130241636f10ac0a0"
+    },
+    {
+      "path": "tasks/DraftDuel/data/soul_icons/钟灵.webp",
+      "size": 6686,
+      "sha256": "c15933c2d6fb4c039b5ca3cdb55bd8bae87311873573dd6b1a8afae150f9ec1e"
+    },
+    {
+      "path": "tasks/DraftDuel/data/soul_icons/镇墓兽.webp",
+      "size": 6598,
+      "sha256": "9334b3282187f5c9fd25a1c5e71ac4f76ef9fd02b33ac5544515c7f6189c98b0"
+    },
+    {
+      "path": "tasks/DraftDuel/data/soul_icons/镜姬.webp",
+      "size": 6476,
+      "sha256": "1d7c8f076a1debe0e149ee53c7b8de9afef568615a4f8adc90c4355d08b9039d"
+    },
+    {
+      "path": "tasks/DraftDuel/data/soul_icons/阴摩罗.webp",
+      "size": 6720,
+      "sha256": "91a475e3c5e11a09f6279b3f16adfe53b0b127b261af111ba0b95bc1de90917f"
+    },
+    {
+      "path": "tasks/DraftDuel/data/soul_icons/隐念.webp",
+      "size": 2558,
+      "sha256": "0599e1cbfce68ff90f835afc29f2c035196c02be28579abc543405bac9d6dbca"
+    },
+    {
+      "path": "tasks/DraftDuel/data/soul_icons/雨降.webp",
+      "size": 2344,
+      "sha256": "32c63b4a161e90c16e460aafa759eaa2c3bc3d7593f972195a19cd9489630ae9"
+    },
+    {
+      "path": "tasks/DraftDuel/data/soul_icons/雪幽魂.webp",
+      "size": 6432,
+      "sha256": "d6759686a361b5f33101691ca909a0e38c4aabf244f77e6520e40460aa7dffaf"
+    },
+    {
+      "path": "tasks/DraftDuel/data/soul_icons/青女房.webp",
+      "size": 3418,
+      "sha256": "e83d553220fb2b67d47a2c4c4ef30f9e17af99d0f7fa6643822731723842acc4"
+    },
+    {
+      "path": "tasks/DraftDuel/data/soul_icons/预言星盘.webp",
+      "size": 2294,
+      "sha256": "5fd3c54a6a5f3bf4d019c6c4f36acadd604369433743d3550effe5801eeafc38"
+    },
+    {
+      "path": "tasks/DraftDuel/data/soul_icons/飞缘魔.webp",
+      "size": 3480,
+      "sha256": "61dec53e57382829ecb5259df6c5d00914333180f6381de484b00ec1383eebbb"
+    },
+    {
+      "path": "tasks/DraftDuel/data/soul_icons/骰子鬼.webp",
+      "size": 6606,
+      "sha256": "b19ff6f2f51e759a1b49c16fafc46345af7b9ed9c92967f9c65eea3717f2f9fa"
+    },
+    {
+      "path": "tasks/DraftDuel/data/soul_icons/鬼灵歌伎.webp",
+      "size": 3554,
+      "sha256": "e0664b8255e0f7d887e4a5e89f0cf42f88439b339cbfbb3ae2cbdfd3fce9f3ff"
+    },
+    {
+      "path": "tasks/DraftDuel/data/soul_icons/魅妖.webp",
+      "size": 6540,
+      "sha256": "983928ec4fe76f273375b8b6e149597d4d4ca9ddf92e541c24d2c0b6e665e761"
+    },
+    {
+      "path": "tasks/DraftDuel/data/soul_icons/魍魉之匣.webp",
+      "size": 6406,
+      "sha256": "1ae4144004cdc8ec50fa322fd736d842ef9286072ef37c5bb313b649a129369b"
+    },
+    {
+      "path": "tasks/DraftDuel/data/soul_icons/鸣屋.webp",
+      "size": 6726,
+      "sha256": "72bb8c967b162280a40816d18a19fd813e3cd2370dc6b80e86253dd86937642a"
+    },
+    {
       "path": "tasks/DraftDuel/draft_duel/click.json",
-      "size": 1865,
-      "sha256": "3d5f3ee992298bebb50998317fb9aad1730e3362d507820910f0c93cc90fd663"
+      "size": 2404,
+      "sha256": "8edf2fa94ae5b2d2c13e3ba0b895af4eff720cc59e7ae26e505c49e299090964"
     },
     {
       "path": "tasks/DraftDuel/draft_duel/dd.json",
@@ -12766,8 +13156,8 @@
     },
     {
       "path": "tasks/DraftDuel/draft_duel/ocr.json",
-      "size": 5417,
-      "sha256": "8f8b8c2b733882a05becbba63e65dbf1bd12a73829e2e55fd04a986ef6f7dd2b"
+      "size": 11220,
+      "sha256": "2d897df0323d245b9308bdb7999b33cc71bb58a932444ad6fc7065af98c03f07"
     },
     {
       "path": "tasks/DraftDuel/draft_duel/shikigami_head_badge_1.png",
@@ -12810,6 +13200,31 @@
       "sha256": "ed3f032fd2be3abdcb02ce1d5c0607c28ae9a194e4580083d093b82d275ba6f0"
     },
     {
+      "path": "tasks/DraftDuel/models/coop_ml/anchors.npz",
+      "size": 9089,
+      "sha256": "7d48ee6625b27686f29a7035fdf44f49b3761b3bb38f6ba885ec57fe8051e2f9"
+    },
+    {
+      "path": "tasks/DraftDuel/models/coop_ml/battle_value_net.onnx",
+      "size": 2720169,
+      "sha256": "b6cf1773260cf649ea74f1d972d98bfd9172982a4d75ea34ee9679b92c7df7ce"
+    },
+    {
+      "path": "tasks/DraftDuel/models/coop_ml/card_catalog.json",
+      "size": 131668,
+      "sha256": "15732c85c2d720f1b27292b96f5a61536086eec7c9c265e9eec322610f4eb5d0"
+    },
+    {
+      "path": "tasks/DraftDuel/models/coop_ml/draft_value_net.onnx",
+      "size": 2375471,
+      "sha256": "9c2df0f168ce9f42820cc9efe3f7dafe134557c3d55c1f043685805af3c07192"
+    },
+    {
+      "path": "tasks/DraftDuel/models/coop_ml/hierarchical_prior.json",
+      "size": 238105,
+      "sha256": "570ff2f0ef24ee4e83bd4b004af3fdf62a88c61807dcec56fb13be7bfbb78f4d"
+    },
+    {
       "path": "tasks/DraftDuel/models/recommended-model.json",
       "size": 58975,
       "sha256": "20c3f63d3a7da10b4e7391548153d471b681942f4adbf901022019f3f6e477bd"
@@ -12821,18 +13236,18 @@
     },
     {
       "path": "tasks/DraftDuel/runtime/battle.py",
-      "size": 8774,
-      "sha256": "88681eb248ce4f0b1fe1c98e67f9ce82684317356cdc12bbd801c3827d69e2f3"
+      "size": 9824,
+      "sha256": "19b29a6cbba52c8107312dc12aa892172b545b9bdc02b4a4bec9a287e5362dfa"
     },
     {
       "path": "tasks/DraftDuel/runtime/cooperation.py",
-      "size": 8433,
-      "sha256": "d13dc82157618b349f308a301ffd96297e16b37acddc969eb17a77162c48f4f8"
+      "size": 9394,
+      "sha256": "83302dd8021ef2b10e4dc05c3053c37f9b107ff08ffc0896965e0c781d3a9ca5"
     },
     {
       "path": "tasks/DraftDuel/runtime/deployment.py",
-      "size": 19062,
-      "sha256": "8a8c814999c93e0c2d5c1aecd061eacc657ba6ce68c02a012e58148e53f0bff4"
+      "size": 22693,
+      "sha256": "ea039aa4c23e8358867c88d0883612aed5afdc436c7a401777845b131930f74e"
     },
     {
       "path": "tasks/DraftDuel/runtime/game_record.py",
@@ -12851,18 +13266,23 @@
     },
     {
       "path": "tasks/DraftDuel/runtime/match_record.py",
-      "size": 3288,
-      "sha256": "0c3e2457d9f3d4b23ec2c8035599469602db496aea9527090842de54e1ecdbe2"
+      "size": 3736,
+      "sha256": "b4073826b1898f8a607d36031a0283a68282204a31c6795ce8687c6310df6e04"
     },
     {
       "path": "tasks/DraftDuel/runtime/model_policy.py",
-      "size": 5492,
-      "sha256": "58c1e9652efae5a174fcc3908f06d5e78e14b4b38d4bc88533572026dac108fe"
+      "size": 22775,
+      "sha256": "e63e172ae3caadc2fe7c53476c6a9569b65315f3db96c1b0a06640d3ffb07f7e"
     },
     {
       "path": "tasks/DraftDuel/runtime/ocr.py",
-      "size": 2013,
-      "sha256": "29e824087876c3622bed1adfc19293205adac2db427ac608007001cff7e3d430"
+      "size": 2494,
+      "sha256": "7074d732c7f760b2e7c3ba84356bcd3be17a566fe80e8ccde103a14668f31406"
+    },
+    {
+      "path": "tasks/DraftDuel/runtime/panel_reader.py",
+      "size": 8988,
+      "sha256": "0ff632c403d949db30c37e4a611816298f06b3bd3d2692ae7e1532cf87158c82"
     },
     {
       "path": "tasks/DraftDuel/runtime/portrait_match.py",
@@ -12871,13 +13291,13 @@
     },
     {
       "path": "tasks/DraftDuel/runtime/recognition.py",
-      "size": 5251,
-      "sha256": "fdb60e992b21b883df59afd8747d6f154a1f9ddbdf6c49fbe12b31a2c3b8dd47"
+      "size": 5372,
+      "sha256": "83f2ef3c1a8d724ec3f4070aaff5d467d360e962d14449e17fb5a30c9f435b08"
     },
     {
       "path": "tasks/DraftDuel/runtime/selection.py",
-      "size": 10676,
-      "sha256": "c976682c5dc675193b03d6ac12c392c6bdae47bc35396c33e9985859ec2e2ddc"
+      "size": 14168,
+      "sha256": "9115c08b08184fc415dd293ea8843a02c6e9b48b4f8f14cc8c6e9da00c4b0c38"
     },
     {
       "path": "tasks/DraftDuel/runtime/settings.py",
@@ -12886,8 +13306,8 @@
     },
     {
       "path": "tasks/DraftDuel/script_task.py",
-      "size": 1628,
-      "sha256": "06ee0a2d15c3e8d19b7d1f6d2242ddf575376671c878ce3f7cae5cfc9ce7d64f"
+      "size": 1993,
+      "sha256": "1f0e23e44b053ac8b34f95a1641085e0404ce1e5685211dd1d2cab417244c0cb"
     },
     {
       "path": "tasks/DraftDuel/strategy.py",
@@ -14056,8 +14476,8 @@
     },
     {
       "path": "tasks/GameUi/navigator.py",
-      "size": 34985,
-      "sha256": "3d9d239767107cf8bdf4eda0713b0dfb9bb052689fd28516b76224dc908eb987"
+      "size": 35186,
+      "sha256": "d9d59cf82f7c1bd8dac0b18ba6d6d0638af90998f9212a4bbdd79a0a1d9b6bf2"
     },
     {
       "path": "tasks/GameUi/page/climb_act.png",
@@ -14081,8 +14501,8 @@
     },
     {
       "path": "tasks/GameUi/page/image_main.json",
-      "size": 7333,
-      "sha256": "b474a7d28e60e10e02ce5b549c06fe18ed597683511c14147152d1375bbcbf2d"
+      "size": 7080,
+      "sha256": "cb748b8d3f4abca320b361abeea33daa8ddc23fec744a6c1bdb6c58e7fd5c9d1"
     },
     {
       "path": "tasks/GameUi/page/image_name.png",
@@ -19126,8 +19546,8 @@
     },
     {
       "path": "tasks/SixRealms/moon_sea/ms/image_boss.json",
-      "size": 2518,
-      "sha256": "d6d1917f23e4b665ae5add596c71ea8a270161554c3419eda56d84e68b401cfe"
+      "size": 2427,
+      "sha256": "92010f56db649ad1015077b088a7b734d69dcb90357a488f1224476ca645553a"
     },
     {
       "path": "tasks/SixRealms/moon_sea/ms/image_land.json",
@@ -19751,8 +20171,8 @@
     },
     {
       "path": "tasks/SixRealms/pure_buddha_realm/pbr/image.json",
-      "size": 6132,
-      "sha256": "dd738b8ef9d3a0f1b0de2522e7f35164bcfc827c71de4d0a93e77f54f56a76de"
+      "size": 5924,
+      "sha256": "bc38b02f176c895870a956c8de47ce2af25e3ff52b86f7439699812066cdf875"
     },
     {
       "path": "tasks/SixRealms/pure_buddha_realm/pbr/pbr_pbr_battle_fire.png",
@@ -20916,8 +21336,8 @@
     },
     {
       "path": "assets/DraftDuel/catalog.json",
-      "size": 69656,
-      "sha256": "78682fb75f899fbbe77d443f9d8fa2e84ea39de338541e2d6a15260a7b9de5ea"
+      "size": 71507,
+      "sha256": "2cd3a3f378cd6049ceb362486eadbc425edc329648fd0280c776a7831ac5ad8e"
     },
     {
       "path": "assets/DraftDuel/encyclopedia.json",
@@ -20936,8 +21356,8 @@
     },
     {
       "path": "assets/i18n/zh-CN.json",
-      "size": 29553,
-      "sha256": "8869c88f4fc29f8fcf40278d48ae19b9148c157371045f56d60d94ffa10f1a47"
+      "size": 30682,
+      "sha256": "f55a43dbdbba1da24ec02681f26cd7a8e7f3d18c39a1f5d346d0d24ee8e63611"
     },
     {
       "path": "deploy/adb.py",
