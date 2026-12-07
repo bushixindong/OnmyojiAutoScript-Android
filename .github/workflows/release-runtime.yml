@@ -14,7 +14,11 @@ on:
       release_tag:
         description: 'Release tag to update or create'
         required: true
-        default: 'v1.0.1'
+        default: 'v1.0.6.3'
+      runtime_version:
+        description: 'Optional explicit runtimeVersion (leave empty to auto-increment)'
+        required: false
+        default: ''
       runtime_notes:
         description: 'Release notes shown inside OASA updater'
         required: false
@@ -65,10 +69,15 @@ jobs:
 
       - name: Export oas-runtime.zip and update.json
         env:
+          RUNTIME_VERSION: ${{ github.event.inputs.runtime_version }}
           RUNTIME_NOTES: ${{ github.event.inputs.runtime_notes }}
           REPO_NAME: ${{ github.repository }}
         run: |
-          python tools/export-runtime.py --source upstream-oas
+          if [ -n "$RUNTIME_VERSION" ]; then
+            python tools/export-runtime.py --source upstream-oas --runtime-version "$RUNTIME_VERSION"
+          else
+            python tools/export-runtime.py --source upstream-oas
+          fi
           mkdir -p dist/update
           cp app/src/main/assets/runtime/oas-runtime.zip dist/update/oas-runtime.zip
           cp app/src/main/assets/runtime/manifest.json dist/update/manifest.json

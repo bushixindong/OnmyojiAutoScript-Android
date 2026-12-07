@@ -1,5 +1,5 @@
 {
-  "runtimeVersion": "1.0.6.3",
+  "runtimeVersion": "1.0.6.4",
   "tasks": [
     "AbyssShadows",
     "ActivityShikigami",
@@ -67,12 +67,12 @@
   ],
   "taskCount": 63,
   "fileCount": 4311,
-  "unpackedBytes": 82153738,
+  "unpackedBytes": 82156048,
   "portabilityEdits": {
     "tasks/Component/SwitchAccount/switch_account.py": "from adbutils import device",
     "tasks/Quiz/script_task.py": "from module.device.screenshot import Screenshot"
   },
-  "archiveSha256": "95030245a29888c0cc50c027ebe82300fb6817ca0b72f606a87862da27271774",
+  "archiveSha256": "a71dc2b3b22bca6bcf0274799b44352f3355d295ca9959746bf7a72486700b32",
   "thirdPartyImports": [
     "Crypto",
     "PIL",
@@ -19051,8 +19051,8 @@
     },
     {
       "path": "tasks/RichMan/mall/scales.py",
-      "size": 13738,
-      "sha256": "bc51e60d923736afe1b86ff5ec4e13041e638279e9b2187c39e06c8c13b95a4c"
+      "size": 16048,
+      "sha256": "b71f8119f80b63f6dbe1900cf67ec1e1a201be9afcfd4198e3731db14b700668"
     },
     {
       "path": "tasks/RichMan/mall/special/image.json",
