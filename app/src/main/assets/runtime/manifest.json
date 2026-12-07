@@ -1,5 +1,5 @@
 {
-  "runtimeVersion": "1.0.6.1",
+  "runtimeVersion": "1.0.6.2",
   "tasks": [
     "AbyssShadows",
     "ActivityShikigami",
@@ -67,12 +67,12 @@
   ],
   "taskCount": 63,
   "fileCount": 4311,
-  "unpackedBytes": 82150394,
+  "unpackedBytes": 82153738,
   "portabilityEdits": {
     "tasks/Component/SwitchAccount/switch_account.py": "from adbutils import device",
     "tasks/Quiz/script_task.py": "from module.device.screenshot import Screenshot"
   },
-  "archiveSha256": "1e006e0fca0ddb7ab99c4a6965de34fb7106766e2360047a88d0a7a8bb457d43",
+  "archiveSha256": "092c0440e38246824031df1e79cb42bcbf619d066603a7b93c435a74ed926308",
   "thirdPartyImports": [
     "Crypto",
     "PIL",
@@ -4656,8 +4656,8 @@
     },
     {
       "path": "tasks/Chess/config.py",
-      "size": 7679,
-      "sha256": "d84eba6dcb5fbc84c6dcd0205caf61d97d10889625377d54c570fe1b87118954"
+      "size": 8398,
+      "sha256": "dbf8cad8eaa959f3aeb2c65cd9a3f707e3bf1bb7d5fc78e5922a44139d50c48e"
     },
     {
       "path": "tasks/Chess/resource/badge/badge_hand_icons.py",
@@ -6681,8 +6681,8 @@
     },
     {
       "path": "tasks/Chess/runtime/economy.py",
-      "size": 53685,
-      "sha256": "4be363745e50be8f5634e42f90658750e401f01ec46861efc8d9020a33c852c6"
+      "size": 54100,
+      "sha256": "d2b321a75001687de5c846f0183796fe9dcab909ce006487e7f767e61e54fde0"
     },
     {
       "path": "tasks/Chess/runtime/events.py",
@@ -6696,8 +6696,8 @@
     },
     {
       "path": "tasks/Chess/runtime/hand_operations.py",
-      "size": 120481,
-      "sha256": "1d32b0d9a742a5faeeacbeddf37434fd4b62eaaed90ef0286711149971610839"
+      "size": 122691,
+      "sha256": "a6f7c53ec144117122ac625b22e6a3ae2dcfa58926da135520bafa7ee1076520"
     },
     {
       "path": "tasks/Chess/runtime/hyakki_draft.py",
