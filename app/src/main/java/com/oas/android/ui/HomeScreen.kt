@@ -18,6 +18,7 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -36,6 +37,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
@@ -60,6 +62,7 @@ private enum class ScriptStateFilter(val label: String) {
 fun HomeWorkbench(
     controller: OasController,
     wide: Boolean,
+    compactLandscape: Boolean = false,
     showWorkspace: Boolean,
     onShowWorkspace: (Boolean) -> Unit,
     tab: Int,
@@ -71,12 +74,14 @@ fun HomeWorkbench(
 ) {
     BackHandler(enabled = !wide && showWorkspace && activeTask == null) { onShowWorkspace(false) }
 
-    Row(Modifier.fillMaxSize().padding(8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+    val outerPad = if(compactLandscape) PaddingValues(horizontal = 8.dp, vertical = 4.dp) else PaddingValues(8.dp)
+    Row(Modifier.fillMaxSize().padding(outerPad), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         if(wide) {
-            Box(Modifier.width(240.dp).fillMaxHeight()) {
+            Box(Modifier.width(if(compactLandscape) 232.dp else 240.dp).fillMaxHeight()) {
                 ConfigCollectionPanel(
                     controller = controller,
                     activeHighlight = true,
+                    compactLandscape = compactLandscape,
                     onOpenWorkspace = { onShowWorkspace(true) },
                     onDevice = onDevice,
                     onEdit = onEdit
@@ -85,6 +90,7 @@ fun HomeWorkbench(
             Box(Modifier.weight(1f).fillMaxHeight()) {
                 ActiveConfigPanel(
                     controller = controller,
+                    compactLandscape = compactLandscape,
                     tab = tab,
                     onTab = onTab,
                     activeTask = activeTask,
@@ -98,6 +104,7 @@ fun HomeWorkbench(
             ConfigCollectionPanel(
                 controller = controller,
                 activeHighlight = false,
+                compactLandscape = false,
                 onOpenWorkspace = { onShowWorkspace(true) },
                 onDevice = onDevice,
                 onEdit = onEdit
@@ -105,6 +112,7 @@ fun HomeWorkbench(
         } else {
             ActiveConfigPanel(
                 controller = controller,
+                compactLandscape = false,
                 tab = tab,
                 onTab = onTab,
                 activeTask = activeTask,
@@ -121,6 +129,7 @@ fun HomeWorkbench(
 private fun ConfigCollectionPanel(
     controller: OasController,
     activeHighlight: Boolean,
+    compactLandscape: Boolean = false,
     onOpenWorkspace: () -> Unit,
     onDevice: () -> Unit,
     onEdit: (String) -> Unit
@@ -153,7 +162,10 @@ private fun ConfigCollectionPanel(
     }
 
     OasCard(Modifier.fillMaxSize()) {
-        Column(Modifier.fillMaxSize().padding(12.dp)) {
+        val cardPad = if(compactLandscape) 10.dp else 12.dp
+        val headerBtnSize = if(compactLandscape) 30.dp else 36.dp
+        val headerIconSize = if(compactLandscape) 18.dp else 20.dp
+        Column(Modifier.fillMaxSize().padding(cardPad)) {
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 val sepColor = MaterialTheme.colorScheme.outline
                 Text(
@@ -165,46 +177,84 @@ private fun ConfigCollectionPanel(
                         withStyle(SpanStyle(color = sepColor, fontWeight = FontWeight.SemiBold)) { append("/") }
                         withStyle(SpanStyle(color = OasDesignTokens.StatusColors.AbnormalAccent, fontWeight = FontWeight.SemiBold)) { append(abnormalCount.toString()) }
                     },
-                    style = MaterialTheme.typography.titleMedium,
+                    style = if(compactLandscape) MaterialTheme.typography.titleSmall else MaterialTheme.typography.titleMedium,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
                     modifier = Modifier.weight(1f)
                 )
-                IconButton(onClick = controller::refresh, modifier = Modifier.size(36.dp)) {
-                    Icon(Icons.Default.Refresh, "刷新任务", modifier = Modifier.size(20.dp))
+                IconButton(onClick = controller::refresh, modifier = Modifier.size(headerBtnSize)) {
+                    Icon(Icons.Default.Refresh, "刷新任务", modifier = Modifier.size(headerIconSize))
                 }
-                IconButton(onClick = onDevice, modifier = Modifier.size(36.dp)) {
+                IconButton(onClick = onDevice, modifier = Modifier.size(headerBtnSize)) {
                     Icon(
                         painterResource(R.drawable.ic_oasx_devices), "设备与游戏",
-                        modifier = Modifier.size(20.dp),
+                        modifier = Modifier.size(headerIconSize),
                         tint = if(controller.connected && controller.environmentReady) MaterialTheme.colorScheme.primary else OasDesignTokens.StatusColors.AbnormalAccent
                     )
                 }
                 IconButton(
                     onClick = { showAddDialog = true },
                     enabled = !controller.active && !controller.presetBusy,
-                    modifier = Modifier.size(36.dp)
+                    modifier = Modifier.size(headerBtnSize)
                 ) {
-                    Icon(Icons.Default.Add, "新增脚本预设", modifier = Modifier.size(22.dp))
+                    Icon(Icons.Default.Add, "新增脚本预设", modifier = Modifier.size(if(compactLandscape) 19.dp else 22.dp))
                 }
             }
-            Spacer(Modifier.height(10.dp))
-            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                OutlinedTextField(
-                    value = query,
-                    onValueChange = { query = it },
-                    modifier = Modifier.weight(1f),
-                    placeholder = { Text("搜索脚本", maxLines = 1, overflow = TextOverflow.Ellipsis) },
-                    leadingIcon = { Icon(Icons.Default.Search, null, modifier = Modifier.size(20.dp)) },
-                    trailingIcon = if(query.isNotEmpty()) {
-                        { IconButton(onClick = { query = "" }) { Icon(Icons.Default.Close, "清除搜索") } }
-                    } else null,
-                    singleLine = true,
-                    shape = RoundedCornerShape(12.dp)
-                )
+            Spacer(Modifier.height(if(compactLandscape) 6.dp else 10.dp))
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(if(compactLandscape) 4.dp else 8.dp)) {
+                if(compactLandscape) {
+                    Surface(
+                        modifier = Modifier.weight(1f).height(34.dp),
+                        shape = RoundedCornerShape(10.dp),
+                        color = MaterialTheme.colorScheme.surfaceContainerLowest,
+                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
+                    ) {
+                        Row(
+                            Modifier.fillMaxSize().padding(horizontal = 8.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(6.dp)
+                        ) {
+                            Icon(Icons.Default.Search, null, modifier = Modifier.size(16.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                            Box(Modifier.weight(1f), contentAlignment = Alignment.CenterStart) {
+                                if(query.isEmpty()) {
+                                    Text("搜索脚本", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                }
+                                BasicTextField(
+                                    value = query,
+                                    onValueChange = { query = it },
+                                    singleLine = true,
+                                    textStyle = MaterialTheme.typography.bodySmall.copy(color = MaterialTheme.colorScheme.onSurface),
+                                    cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
+                                    modifier = Modifier.fillMaxWidth()
+                                )
+                            }
+                            if(query.isNotEmpty()) {
+                                IconButton(onClick = { query = "" }, modifier = Modifier.size(22.dp)) {
+                                    Icon(Icons.Default.Close, "清除搜索", modifier = Modifier.size(14.dp))
+                                }
+                            }
+                        }
+                    }
+                } else {
+                    OutlinedTextField(
+                        value = query,
+                        onValueChange = { query = it },
+                        modifier = Modifier.weight(1f),
+                        placeholder = { Text("搜索脚本", maxLines = 1, overflow = TextOverflow.Ellipsis) },
+                        leadingIcon = { Icon(Icons.Default.Search, null, modifier = Modifier.size(20.dp)) },
+                        trailingIcon = if(query.isNotEmpty()) {
+                            { IconButton(onClick = { query = "" }) { Icon(Icons.Default.Close, "清除搜索") } }
+                        } else null,
+                        singleLine = true,
+                        shape = RoundedCornerShape(12.dp)
+                    )
+                }
                 Box {
-                    IconButton(onClick = { filterMenu = true }) {
+                    IconButton(onClick = { filterMenu = true }, modifier = if(compactLandscape) Modifier.size(32.dp) else Modifier) {
                         Icon(
                             painterResource(R.drawable.ic_oasx_filter_list),
                             "筛选状态",
+                            modifier = if(compactLandscape) Modifier.size(18.dp) else Modifier,
                             tint = if(filter != ScriptStateFilter.ALL) MaterialTheme.colorScheme.primary else LocalContentColor.current
                         )
                     }
@@ -224,7 +274,7 @@ private fun ConfigCollectionPanel(
                     }
                 }
             }
-            Spacer(Modifier.height(10.dp))
+            Spacer(Modifier.height(if(compactLandscape) 6.dp else 10.dp))
             HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
             if(visiblePresets.isEmpty()) {
                 Box(Modifier.fillMaxWidth().weight(1f), contentAlignment = Alignment.Center) {
@@ -256,20 +306,26 @@ private fun ConfigCollectionPanel(
                                     .fillMaxWidth()
                                     .height(IntrinsicSize.Min)
                                     .clickable { controller.selectPreset(preset.name, onOpenWorkspace) }
-                                    .padding(horizontal = 10.dp, vertical = 10.dp),
+                                    .padding(horizontal = if(compactLandscape) 8.dp else 10.dp, vertical = if(compactLandscape) 7.dp else 10.dp),
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
                                 Box(
                                     Modifier
-                                        .width(6.dp)
+                                        .width(if(compactLandscape) 4.dp else 6.dp)
                                         .fillMaxHeight(0.8f)
                                         .clip(RoundedCornerShape(999.dp))
                                         .background(accentColor)
                                 )
-                                Spacer(Modifier.width(10.dp))
+                                Spacer(Modifier.width(if(compactLandscape) 8.dp else 10.dp))
                                 Column(Modifier.weight(1f)) {
-                                    Text(preset.name, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium)
-                                    Spacer(Modifier.height(6.dp))
+                                    Text(
+                                        preset.name,
+                                        style = if(compactLandscape) MaterialTheme.typography.bodyMedium else MaterialTheme.typography.bodyLarge,
+                                        fontWeight = FontWeight.Medium,
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis
+                                    )
+                                    Spacer(Modifier.height(if(compactLandscape) 3.dp else 6.dp))
                                     when(preset.previewType) {
                                         "running" -> TaskPreviewRow(R.drawable.ic_oasx_flash_on, OasDesignTokens.StatusColors.Running, preset.previewTitle)
                                         "pending" -> TaskPreviewRow(R.drawable.ic_oasx_layers, OasDesignTokens.StatusColors.Pending, preset.previewTitle)
@@ -498,6 +554,7 @@ private fun TaskPreviewRow(iconRes: Int, tint: Color, text: String) {
 @Composable
 private fun ActiveConfigPanel(
     controller: OasController,
+    compactLandscape: Boolean = false,
     tab: Int,
     onTab: (Int) -> Unit,
     activeTask: String?,
@@ -510,55 +567,117 @@ private fun ActiveConfigPanel(
     val bulkIdle = controller.bulkMode == "none"
 
     OasCard(Modifier.fillMaxSize()) {
-        Column(Modifier.fillMaxSize().padding(12.dp)) {
-            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                if(onBackToScripts != null) {
-                    IconButton(onClick = onBackToScripts, modifier = Modifier.size(40.dp)) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, "脚本列表")
+        Column(Modifier.fillMaxSize().padding(if(compactLandscape) 10.dp else 12.dp)) {
+            if(compactLandscape) {
+                val safeTab = tab.coerceIn(0, 4)
+                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                    Text(
+                        controller.activePreset,
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.SemiBold,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.widthIn(max = 112.dp)
+                    )
+                    Spacer(Modifier.width(8.dp))
+                    Row(
+                        Modifier.weight(1f).horizontalScroll(rememberScrollState()),
+                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        listOf("总览", "任务", "日志", "统计", "收益").forEachIndexed { index, label ->
+                            FilterChip(
+                                selected = safeTab == index,
+                                onClick = { onTab(index) },
+                                label = { Text(label, style = MaterialTheme.typography.labelMedium, maxLines = 1) },
+                                leadingIcon = null,
+                                modifier = Modifier.height(30.dp)
+                            )
+                        }
+                    }
+                    Spacer(Modifier.width(4.dp))
+                    BulkQuickButton(
+                        iconRes = R.drawable.ic_oasx_flash_on,
+                        tooltip = "全部立即运行",
+                        loading = controller.bulkMode == "runNow",
+                        enabled = bulkIdle && hasBulkTasks,
+                        compact = true,
+                        onClick = { controller.bulkQuickSchedule(true) }
+                    )
+                    BulkQuickButton(
+                        iconRes = R.drawable.ic_oasx_schedule,
+                        tooltip = "全部置为等待",
+                        loading = controller.bulkMode == "waitNow",
+                        enabled = bulkIdle && hasBulkTasks,
+                        compact = true,
+                        onClick = { controller.bulkQuickSchedule(false) }
+                    )
+                    Spacer(Modifier.width(4.dp))
+                    ConfigStateBadge(controller, onDevice)
+                    Spacer(Modifier.width(2.dp))
+                    IconButton(
+                        onClick = { toggleScriptPower(controller, onDevice) },
+                        modifier = Modifier.size(34.dp)
+                    ) {
+                        Icon(
+                            painterResource(R.drawable.ic_oasx_power),
+                            if(controller.active) "停止脚本" else "启动脚本",
+                            modifier = Modifier.size(20.dp),
+                            tint = if(controller.active) OasDesignTokens.StatusColors.Running else LocalContentColor.current
+                        )
                     }
                 }
-                Text(controller.activePreset, style = MaterialTheme.typography.headlineSmall, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
-                BulkQuickButton(
-                    iconRes = R.drawable.ic_oasx_flash_on,
-                    tooltip = "全部立即运行",
-                    loading = controller.bulkMode == "runNow",
-                    enabled = bulkIdle && hasBulkTasks,
-                    onClick = { controller.bulkQuickSchedule(true) }
-                )
-                BulkQuickButton(
-                    iconRes = R.drawable.ic_oasx_schedule,
-                    tooltip = "全部置为等待",
-                    loading = controller.bulkMode == "waitNow",
-                    enabled = bulkIdle && hasBulkTasks,
-                    onClick = { controller.bulkQuickSchedule(false) }
-                )
-                Spacer(Modifier.width(6.dp))
-                ConfigStateBadge(controller, onDevice)
-                Spacer(Modifier.width(4.dp))
-                IconButton(
-                    onClick = { toggleScriptPower(controller, onDevice) },
-                    modifier = Modifier.size(40.dp)
-                ) {
-                    Icon(
-                        painterResource(R.drawable.ic_oasx_power),
-                        if(controller.active) "停止脚本" else "启动脚本",
-                        tint = if(controller.active) OasDesignTokens.StatusColors.Running else LocalContentColor.current
+                Spacer(Modifier.height(6.dp))
+            } else {
+                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                    if(onBackToScripts != null) {
+                        IconButton(onClick = onBackToScripts, modifier = Modifier.size(40.dp)) {
+                            Icon(Icons.AutoMirrored.Filled.ArrowBack, "脚本列表")
+                        }
+                    }
+                    Text(controller.activePreset, style = MaterialTheme.typography.headlineSmall, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
+                    BulkQuickButton(
+                        iconRes = R.drawable.ic_oasx_flash_on,
+                        tooltip = "全部立即运行",
+                        loading = controller.bulkMode == "runNow",
+                        enabled = bulkIdle && hasBulkTasks,
+                        onClick = { controller.bulkQuickSchedule(true) }
                     )
-                }
-            }
-            Spacer(Modifier.height(10.dp))
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                val safeTab = tab.coerceIn(0, 4)
-                listOf("总览", "任务", "日志", "统计", "收益").forEachIndexed { index, label ->
-                    FilterChip(
-                        selected = safeTab == index,
-                        onClick = { onTab(index) },
-                        label = { Text(label) },
-                        leadingIcon = null
+                    BulkQuickButton(
+                        iconRes = R.drawable.ic_oasx_schedule,
+                        tooltip = "全部置为等待",
+                        loading = controller.bulkMode == "waitNow",
+                        enabled = bulkIdle && hasBulkTasks,
+                        onClick = { controller.bulkQuickSchedule(false) }
                     )
+                    Spacer(Modifier.width(6.dp))
+                    ConfigStateBadge(controller, onDevice)
+                    Spacer(Modifier.width(4.dp))
+                    IconButton(
+                        onClick = { toggleScriptPower(controller, onDevice) },
+                        modifier = Modifier.size(40.dp)
+                    ) {
+                        Icon(
+                            painterResource(R.drawable.ic_oasx_power),
+                            if(controller.active) "停止脚本" else "启动脚本",
+                            tint = if(controller.active) OasDesignTokens.StatusColors.Running else LocalContentColor.current
+                        )
+                    }
                 }
+                Spacer(Modifier.height(10.dp))
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    val safeTab = tab.coerceIn(0, 4)
+                    listOf("总览", "任务", "日志", "统计", "收益").forEachIndexed { index, label ->
+                        FilterChip(
+                            selected = safeTab == index,
+                            onClick = { onTab(index) },
+                            label = { Text(label) },
+                            leadingIcon = null
+                        )
+                    }
+                }
+                Spacer(Modifier.height(10.dp))
             }
-            Spacer(Modifier.height(10.dp))
             Box(Modifier.weight(1f).fillMaxWidth()) {
                 if(activeTask != null) {
                     OasxTaskParameterPanel(
@@ -582,10 +701,10 @@ private fun ActiveConfigPanel(
 }
 
 @Composable
-private fun BulkQuickButton(iconRes: Int, tooltip: String, loading: Boolean, enabled: Boolean, onClick: () -> Unit) {
-    IconButton(onClick = onClick, enabled = enabled && !loading, modifier = Modifier.size(40.dp)) {
-        if(loading) CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp)
-        else Icon(painterResource(iconRes), tooltip, modifier = Modifier.size(22.dp))
+private fun BulkQuickButton(iconRes: Int, tooltip: String, loading: Boolean, enabled: Boolean, compact: Boolean = false, onClick: () -> Unit) {
+    IconButton(onClick = onClick, enabled = enabled && !loading, modifier = Modifier.size(if(compact) 32.dp else 40.dp)) {
+        if(loading) CircularProgressIndicator(Modifier.size(if(compact) 16.dp else 18.dp), strokeWidth = 2.dp)
+        else Icon(painterResource(iconRes), tooltip, modifier = Modifier.size(if(compact) 19.dp else 22.dp))
     }
 }
 

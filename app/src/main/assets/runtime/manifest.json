@@ -1,5 +1,5 @@
 {
-  "runtimeVersion": "1.0.5.23",
+  "runtimeVersion": "1.0.5.25",
   "tasks": [
     "AbyssShadows",
     "ActivityShikigami",
@@ -67,12 +67,12 @@
   ],
   "taskCount": 63,
   "fileCount": 4227,
-  "unpackedBytes": 76258869,
+  "unpackedBytes": 76260821,
   "portabilityEdits": {
     "tasks/Component/SwitchAccount/switch_account.py": "from adbutils import device",
     "tasks/Quiz/script_task.py": "from module.device.screenshot import Screenshot"
   },
-  "archiveSha256": "67f5db08069adab0d711d0167de663e2efc2cc43396185565621186ad093917e",
+  "archiveSha256": "ca82bb42103440da4f3e3c15bc031cbf1c3366603616c57d9ec222b4f8122e53",
   "thirdPartyImports": [
     "Crypto",
     "PIL",
@@ -956,8 +956,8 @@
     },
     {
       "path": "module/server/log_stats.py",
-      "size": 30253,
-      "sha256": "5d419ba21931a9d4a3759f6ece49d816fd12ce79b417cad0890bc6cdb2afa8d4"
+      "size": 30289,
+      "sha256": "c4d507ba12fca9705a5e3da3aa855b368536542fda2f2233a5908ff702880d7a"
     },
     {
       "path": "module/server/main_manager.py",
@@ -19871,8 +19871,8 @@
     },
     {
       "path": "tasks/SixRealms/pure_buddha_realm/pure_buddha_realm.py",
-      "size": 7804,
-      "sha256": "6a473be55d48ef5552e968f10afb4acc53f6bd714d2dffea4dfc4b806359f458"
+      "size": 9686,
+      "sha256": "0dd999da5bd9a3ce9b413419d3ce4a4ddb370419bde597274d9e4c0261671035"
     },
     {
       "path": "tasks/SixRealms/script_task.py",
@@ -20936,8 +20936,8 @@
     },
     {
       "path": "assets/i18n/zh-CN.json",
-      "size": 29519,
-      "sha256": "2a095e80812fd97c9aab1540d4513d267ac2a2bda923520ed1876a8b8b1e6ec7"
+      "size": 29553,
+      "sha256": "8869c88f4fc29f8fcf40278d48ae19b9148c157371045f56d60d94ffa10f1a47"
     },
     {
       "path": "deploy/adb.py",

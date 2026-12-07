@@ -9,8 +9,8 @@ android {
         applicationId = "com.oas.android"
         minSdk = 28
         targetSdk = 35
-        versionCode = 34
-        versionName = "1.0.5.19"
+        versionCode = 36
+        versionName = "1.0.5.21"
         val requestedAbis = providers.gradleProperty("abiFilters").orNull
             ?.split(",")
             ?.map { it.trim() }

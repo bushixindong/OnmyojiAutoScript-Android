@@ -65,26 +65,42 @@ fun OasAppScreen(controller: OasController) {
             } else BoxWithConstraints(Modifier.fillMaxSize()) {
                 // Match OASX primary_navigation_shell breakpoint: 80 + 170 + 16 + 360 = 626dp.
                 val wide = maxWidth >= 626.dp
+                val compactLandscape = wide && maxHeight < 560.dp
                 Scaffold(
                     containerColor = MaterialTheme.colorScheme.background,
                     topBar = {
-                        TopAppBar(
-                            title = {
-                                Row(verticalAlignment = Alignment.CenterVertically) {
-                                    Image(painterResource(R.drawable.oasx_logo), "OASA", Modifier.size(30.dp).clip(RoundedCornerShape(6.dp)))
-                                    Spacer(Modifier.width(14.dp))
-                                    Text(
-                                        when(destination) {
-                                            0 -> "OASA / 主页"
-                                            1 -> "OASA / 画面"
-                                            else -> "OASA / 设置"
-                                        },
-                                        style = MaterialTheme.typography.titleMedium
-                                    )
+                        val titleText = when(destination) {
+                            0 -> "OASA / 主页"
+                            1 -> "OASA / 画面"
+                            else -> "OASA / 设置"
+                        }
+                        if(compactLandscape) {
+                            Surface(color = MaterialTheme.colorScheme.background) {
+                                Row(
+                                    Modifier
+                                        .fillMaxWidth()
+                                        .statusBarsPadding()
+                                        .height(42.dp)
+                                        .padding(horizontal = 14.dp),
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                    Image(painterResource(R.drawable.oasx_logo), "OASA", Modifier.size(24.dp).clip(RoundedCornerShape(5.dp)))
+                                    Spacer(Modifier.width(10.dp))
+                                    Text(titleText, style = MaterialTheme.typography.titleSmall)
                                 }
-                            },
-                            colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.background)
-                        )
+                            }
+                        } else {
+                            TopAppBar(
+                                title = {
+                                    Row(verticalAlignment = Alignment.CenterVertically) {
+                                        Image(painterResource(R.drawable.oasx_logo), "OASA", Modifier.size(30.dp).clip(RoundedCornerShape(6.dp)))
+                                        Spacer(Modifier.width(14.dp))
+                                        Text(titleText, style = MaterialTheme.typography.titleMedium)
+                                    }
+                                },
+                                colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.background)
+                            )
+                        }
                     },
                     bottomBar = { if(!wide) AppBottomNavigation(destination) { destination = it } }
                 ) { padding ->
@@ -98,6 +114,7 @@ fun OasAppScreen(controller: OasController) {
                                 0 -> HomeWorkbench(
                                     controller = controller,
                                     wide = wide,
+                                    compactLandscape = compactLandscape,
                                     showWorkspace = showWorkspace,
                                     onShowWorkspace = { showWorkspace = it },
                                     tab = homeTab,

@@ -714,7 +714,10 @@ public final class DeviceBridge extends IDeviceBridge.Stub {
                 SystemClock.sleep(Math.max(1, move + duration - SystemClock.uptimeMillis()));
                 send(input, inject, setDisplay, down, MotionEvent.ACTION_UP, x2, y2, 0f, baseMajor); pressed = false;
             } finally {
-                if (pressed) send(input, inject, setDisplay, down, MotionEvent.ACTION_CANCEL, x2, y2, 0f, baseMajor);
+                if (pressed) {
+                    try { send(input, inject, setDisplay, down, MotionEvent.ACTION_CANCEL, x2, y2, 0f, baseMajor); }
+                    catch (Throwable ignored) { }
+                }
             }
             return null;
         });
@@ -916,6 +919,22 @@ public final class DeviceBridge extends IDeviceBridge.Stub {
         boolean ok = false;
         for (int attempt = 0; attempt < modes.length; attempt++) {
             if (backoffMs[attempt] > 0) SystemClock.sleep(backoffMs[attempt]);
+            if (action == MotionEvent.ACTION_DOWN && attempt > 0) {
+                // Android 15 InputVerifier rejects subsequent ACTION_DOWN permanently if a prior
+                // injection left pointer 0 stuck down on DeviceId(-1); clear it with ACTION_CANCEL.
+                long cancelNow = SystemClock.uptimeMillis();
+                MotionEvent cancel = MotionEvent.obtain(
+                    cancelNow, cancelNow, MotionEvent.ACTION_CANCEL,
+                    1, new MotionEvent.PointerProperties[]{props}, new MotionEvent.PointerCoords[]{coords},
+                    0, 0, 1.0f, 1.0f, 0, 0, InputDevice.SOURCE_TOUCHSCREEN, 0
+                );
+                try {
+                    setDisplay.invoke(cancel, displayId);
+                    inject.invoke(input, cancel, 0);
+                } catch (Throwable ignored) {
+                } finally { cancel.recycle(); }
+                SystemClock.sleep(15);
+            }
             long now = SystemClock.uptimeMillis();
             long downTime = (action == MotionEvent.ACTION_DOWN && attempt > 0) ? now : down;
             MotionEvent event = MotionEvent.obtain(

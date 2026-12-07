@@ -23,12 +23,12 @@ fun AppBottomNavigation(selected: Int, onSelect: (Int) -> Unit) {
 
 @Composable
 fun AppNavigationRail(selected: Int, onSelect: (Int) -> Unit) {
-    NavigationRail(modifier = Modifier.width(80.dp).fillMaxHeight(), containerColor = MaterialTheme.colorScheme.background) {
-        Spacer(Modifier.height(12.dp))
+    NavigationRail(modifier = Modifier.width(68.dp).fillMaxHeight(), containerColor = MaterialTheme.colorScheme.background) {
+        Spacer(Modifier.height(8.dp))
         NavigationRailItem(selected = selected == 0, onClick = { onSelect(0) }, icon = { Icon(Icons.Default.Home, null) }, label = { Text("主页") })
-        Spacer(Modifier.height(12.dp))
+        Spacer(Modifier.height(8.dp))
         NavigationRailItem(selected = selected == 1, onClick = { onSelect(1) }, icon = { Icon(painterResource(R.drawable.ic_oasx_devices), null) }, label = { Text("画面") })
-        Spacer(Modifier.height(12.dp))
+        Spacer(Modifier.height(8.dp))
         NavigationRailItem(selected = selected == 2, onClick = { onSelect(2) }, icon = { Icon(Icons.Default.Settings, null) }, label = { Text("设置") })
     }
 }
