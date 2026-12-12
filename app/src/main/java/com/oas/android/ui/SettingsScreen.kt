@@ -127,10 +127,14 @@ fun SettingsScreen(controller: OasController, onDevice: () -> Unit, onEdit: (Str
 
 @Composable
 private fun UpdateDialog(controller: OasController, onDismiss: () -> Unit) {
-    var showSourceConfig by remember { mutableStateOf(false) }
+    var showSourceConfig by remember {
+        mutableStateOf(controller.updateSourceMode == "local" && controller.localUpdateManifestUrl.isBlank())
+    }
     var showNotesDialog by remember { mutableStateOf(false) }
-    var manifestInput by remember(controller.updateManifestUrl) { mutableStateOf(controller.updateManifestUrl) }
+    var githubUrlInput by remember(controller.githubUpdateManifestUrl) { mutableStateOf(controller.githubUpdateManifestUrl) }
+    var localUrlInput by remember(controller.localUpdateManifestUrl) { mutableStateOf(controller.localUpdateManifestUrl) }
     var mirrorInput by remember(controller.updateMirrorPrefix) { mutableStateOf(controller.updateMirrorPrefix) }
+    val isLocalMode = controller.updateSourceMode == "local"
     val info = controller.remoteUpdate
     val hasAnyNotes = info != null && (info.runtimeNotes.isNotBlank() || info.appNotes.isNotBlank())
 
@@ -141,6 +145,29 @@ private fun UpdateDialog(controller: OasController, onDismiss: () -> Unit) {
             Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Text("客户端版本：OASA ${BuildConfig.VERSION_NAME}", style = MaterialTheme.typography.bodyMedium)
                 Text("当前脚本包：${controller.localRuntimeVersion}", style = MaterialTheme.typography.bodyMedium)
+                Row(
+                    Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    FilterChip(
+                        selected = !isLocalMode,
+                        onClick = { controller.selectUpdateSourceMode("github") },
+                        enabled = !controller.updateBusy,
+                        label = { Text("GitHub 更新") },
+                        modifier = Modifier.weight(1f)
+                    )
+                    FilterChip(
+                        selected = isLocalMode,
+                        onClick = {
+                            controller.selectUpdateSourceMode("local")
+                            if(localUrlInput.isBlank()) showSourceConfig = true
+                        },
+                        enabled = !controller.updateBusy,
+                        label = { Text("本地更新") },
+                        modifier = Modifier.weight(1f)
+                    )
+                }
                 if(controller.updateStatus.isNotBlank()) {
                     Text(
                         controller.updateStatus,
@@ -199,26 +226,48 @@ private fun UpdateDialog(controller: OasController, onDismiss: () -> Unit) {
                 ) { Text(if(showSourceConfig) "收起更新源设置" else "配置更新源 / 镜像加速") }
                 if(showSourceConfig) {
                     Text(
-                        "默认使用自有 GitHub 更新源；如访问较慢，可在此配置镜像加速前缀或自定义更新清单地址。",
+                        if(isLocalMode) {
+                            "当前生效：本地更新（局域网/本机控制台），两套地址独立保存、随时切换。"
+                        } else {
+                            "当前生效：GitHub 更新（可配镜像加速前缀），两套地址独立保存、随时切换。"
+                        },
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
-                    OutlinedTextField(
-                        value = manifestInput,
-                        onValueChange = { manifestInput = it },
-                        label = { Text("update.json 地址") },
-                        singleLine = true,
-                        modifier = Modifier.fillMaxWidth()
-                    )
-                    OutlinedTextField(
-                        value = mirrorInput,
-                        onValueChange = { mirrorInput = it },
-                        label = { Text("GitHub 镜像前缀（可选，如 https://ghfast.top/）") },
-                        singleLine = true,
-                        modifier = Modifier.fillMaxWidth()
-                    )
+                    if(isLocalMode) {
+                        OutlinedTextField(
+                            value = localUrlInput,
+                            onValueChange = { localUrlInput = it },
+                            label = { Text("本地 update.json 地址") },
+                            placeholder = { Text("http://192.168.x.x:8766/update/update.json") },
+                            singleLine = true,
+                            modifier = Modifier.fillMaxWidth()
+                        )
+                    } else {
+                        OutlinedTextField(
+                            value = githubUrlInput,
+                            onValueChange = { githubUrlInput = it },
+                            label = { Text("GitHub update.json 地址") },
+                            singleLine = true,
+                            modifier = Modifier.fillMaxWidth()
+                        )
+                        OutlinedTextField(
+                            value = mirrorInput,
+                            onValueChange = { mirrorInput = it },
+                            label = { Text("GitHub 镜像前缀（可选，如 https://ghfast.top/）") },
+                            singleLine = true,
+                            modifier = Modifier.fillMaxWidth()
+                        )
+                    }
                     TextButton(
-                        onClick = { controller.saveUpdateSource(manifestInput, mirrorInput) },
+                        onClick = {
+                            controller.saveUpdateSource(
+                                mode = controller.updateSourceMode,
+                                githubUrl = githubUrlInput,
+                                mirrorPrefix = mirrorInput,
+                                localUrl = localUrlInput
+                            )
+                        },
                         enabled = !controller.updateBusy
                     ) { Text("保存更新源") }
                 }

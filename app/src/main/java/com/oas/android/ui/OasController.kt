@@ -126,8 +126,30 @@ class OasController(private val activity: Activity) {
     var incomeLoading by mutableStateOf(false); private set
     var incomeError by mutableStateOf(""); private set
     var localRuntimeVersion by mutableStateOf(RuntimeUpdater.localRuntimeInfo(activity).displayLabel); private set
-    var updateManifestUrl by mutableStateOf(preferences.getString("updateManifestUrl", RuntimeUpdater.DEFAULT_MANIFEST_URL) ?: RuntimeUpdater.DEFAULT_MANIFEST_URL); private set
+    private val legacyManifestUrl = preferences.getString("updateManifestUrl", "")?.trim().orEmpty()
+    private val legacyIsLocal = legacyManifestUrl.isNotEmpty() && RuntimeUpdater.isLanDebugUrl(legacyManifestUrl)
+    var updateSourceMode by mutableStateOf(
+        preferences.getString("updateSourceMode", if(legacyIsLocal) "local" else "github")
+            ?.let { if(it == "local") "local" else "github" }
+            ?: if(legacyIsLocal) "local" else "github"
+    ); private set
+    var githubUpdateManifestUrl by mutableStateOf(
+        preferences.getString(
+            "githubUpdateManifestUrl",
+            if(!legacyIsLocal && legacyManifestUrl.isNotEmpty()) legacyManifestUrl else RuntimeUpdater.DEFAULT_MANIFEST_URL
+        )?.trim()?.ifBlank { RuntimeUpdater.DEFAULT_MANIFEST_URL } ?: RuntimeUpdater.DEFAULT_MANIFEST_URL
+    ); private set
+    var localUpdateManifestUrl by mutableStateOf(
+        preferences.getString(
+            "localUpdateManifestUrl",
+            if(legacyIsLocal) legacyManifestUrl else ""
+        )?.trim().orEmpty()
+    ); private set
     var updateMirrorPrefix by mutableStateOf(preferences.getString("updateMirrorPrefix", "") ?: ""); private set
+    val activeUpdateManifestUrl: String
+        get() = if(updateSourceMode == "local") localUpdateManifestUrl else githubUpdateManifestUrl
+    val activeUpdateMirrorPrefix: String
+        get() = if(updateSourceMode == "local") "" else updateMirrorPrefix
     var remoteUpdate by mutableStateOf<RemoteUpdateInfo?>(null); private set
     var updateBusy by mutableStateOf(false); private set
     var updateProgress by mutableFloatStateOf(0f); private set
@@ -1019,19 +1041,46 @@ class OasController(private val activity: Activity) {
         insets.isAppearanceLightStatusBars = !dark; insets.isAppearanceLightNavigationBars = !dark
     }
     fun openTools() { activity.startActivity(Intent(activity, ToolsActivity::class.java)) }
-    fun saveUpdateSource(manifestUrl: String, mirrorPrefix: String) {
-        updateManifestUrl = manifestUrl.trim().ifBlank { RuntimeUpdater.DEFAULT_MANIFEST_URL }
-        updateMirrorPrefix = mirrorPrefix.trim()
+    fun selectUpdateSourceMode(mode: String) {
+        if(updateBusy) return
+        val normalized = if(mode == "local") "local" else "github"
+        if(updateSourceMode == normalized) return
+        updateSourceMode = normalized
+        remoteUpdate = null
+        updateStatus = ""
+        preferences.edit().putString("updateSourceMode", normalized).apply()
+    }
+    fun saveUpdateSource(mode: String, githubUrl: String, mirrorPrefix: String, localUrl: String) {
+        val normalizedMode = if(mode == "local") "local" else "github"
+        val normalizedGithub = githubUrl.trim().ifBlank { RuntimeUpdater.DEFAULT_MANIFEST_URL }
+        val normalizedLocal = localUrl.trim()
+        val normalizedMirror = mirrorPrefix.trim()
+        updateSourceMode = normalizedMode
+        githubUpdateManifestUrl = normalizedGithub
+        localUpdateManifestUrl = normalizedLocal
+        updateMirrorPrefix = normalizedMirror
+        remoteUpdate = null
+        updateStatus = ""
         preferences.edit()
-            .putString("updateManifestUrl", updateManifestUrl)
-            .putString("updateMirrorPrefix", updateMirrorPrefix)
+            .putString("updateSourceMode", normalizedMode)
+            .putString("githubUpdateManifestUrl", normalizedGithub)
+            .putString("localUpdateManifestUrl", normalizedLocal)
+            .putString("updateMirrorPrefix", normalizedMirror)
+            .putString("updateManifestUrl", if(normalizedMode == "local") normalizedLocal else normalizedGithub)
             .apply()
-        notify("更新源已保存")
+        notify(if(normalizedMode == "local") "已保存并启用本地更新源" else "已保存并启用 GitHub 更新源")
     }
     fun checkUpdates() {
         if(updateBusy) return
-        updateBusy = true; updateProgress = 0f; updateStatus = "正在检查更新…"
-        val url = updateManifestUrl; val mirror = updateMirrorPrefix
+        val url = activeUpdateManifestUrl.trim()
+        val mirror = activeUpdateMirrorPrefix
+        if(updateSourceMode == "local" && url.isBlank()) {
+            updateStatus = "请先填写本地 update.json 地址"
+            notify("请先填写本地更新地址")
+            return
+        }
+        updateBusy = true; updateProgress = 0f
+        updateStatus = if(updateSourceMode == "local") "正在检查本地更新…" else "正在检查 GitHub 更新…"
         Thread({
             try {
                 val info = RuntimeUpdater.checkUpdate(activity, url, mirror)
@@ -1054,7 +1103,7 @@ class OasController(private val activity: Activity) {
         if(updateBusy) return
         if(active) { notify("请先停止正在运行的脚本再更新"); return }
         updateBusy = true; updateProgress = 0f; updateStatus = "准备下载…"
-        val mirror = updateMirrorPrefix
+        val mirror = activeUpdateMirrorPrefix
         Thread({
             try {
                 RuntimeUpdater.applyRuntimeUpdate(activity, info, mirror) { pct, text ->
