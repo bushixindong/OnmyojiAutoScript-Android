@@ -1,5 +1,5 @@
 {
-  "runtimeVersion": "1.0.6.16",
+  "runtimeVersion": "1.0.6.17",
   "tasks": [
     "AbyssShadows",
     "ActivityShikigami",
@@ -68,13 +68,13 @@
     "WeeklyTrifles"
   ],
   "taskCount": 65,
-  "fileCount": 4362,
-  "unpackedBytes": 61506821,
+  "fileCount": 4363,
+  "unpackedBytes": 61508099,
   "portabilityEdits": {
     "tasks/Component/SwitchAccount/switch_account.py": "from adbutils import device",
     "tasks/Quiz/script_task.py": "from module.device.screenshot import Screenshot"
   },
-  "archiveSha256": "c2957cb1eacbb23a5faa7c1f466da7bc0806fb1b32c2dd0371df975244b3ae23",
+  "archiveSha256": "3c5ad78de426b3fa212da280e1614bc5084e234c15a959cf952fce018186ddec",
   "thirdPartyImports": [
     "Crypto",
     "PIL",
@@ -10922,9 +10922,14 @@
       "sha256": "2fd466989c0ae00f42ac4d5927479f7ea3e607f31019606bd1046ac921dc5ebe"
     },
     {
+      "path": "tasks/Component/Login/courtyard.py",
+      "size": 1010,
+      "sha256": "f310339629e16eaaf12cd031359d8286db82eccb6d0dec6890ed93d50a7e95d7"
+    },
+    {
       "path": "tasks/Component/Login/service.py",
-      "size": 7686,
-      "sha256": "5e793a553a2c65f19950498c098eb0bcb99aa8c1cf076c7d05105ab43f30b72d"
+      "size": 7833,
+      "sha256": "c198ee8da2e3dbcacf7334b8d29b1db235f0fad7936f518a08f91cd0b802c889"
     },
     {
       "path": "tasks/Component/LootStatistics/assets.py",
@@ -16618,8 +16623,8 @@
     },
     {
       "path": "tasks/JadeScan/script_task.py",
-      "size": 17665,
-      "sha256": "2ef445b0feb422f58d5ad72b1cc68043bc2466e815817f2f9bedf4f9afab10ff"
+      "size": 17786,
+      "sha256": "e5eb157410a768064b9382881a884ba121b6f2b7ad2c4effb58cd32d1e960b91"
     },
     {
       "path": "tasks/KekkaiActivation/a/a_a_activate_gray.png",
