@@ -1,5 +1,5 @@
 {
-  "runtimeVersion": "1.0.6.14",
+  "runtimeVersion": "1.0.6.15",
   "tasks": [
     "AbyssShadows",
     "ActivityShikigami",
@@ -69,12 +69,12 @@
   ],
   "taskCount": 65,
   "fileCount": 4362,
-  "unpackedBytes": 61503193,
+  "unpackedBytes": 61504313,
   "portabilityEdits": {
     "tasks/Component/SwitchAccount/switch_account.py": "from adbutils import device",
     "tasks/Quiz/script_task.py": "from module.device.screenshot import Screenshot"
   },
-  "archiveSha256": "e41a729c086f35da34f1f90e3fd453c12b53aecc99ad16beb00c7c78fcfa8a07",
+  "archiveSha256": "52082737767dc408f779afbac087d877cd098ad624c42fef94d4a2a94e8c6d33",
   "thirdPartyImports": [
     "Crypto",
     "PIL",
@@ -16613,13 +16613,13 @@
     },
     {
       "path": "tasks/JadeScan/scan.py",
-      "size": 7441,
-      "sha256": "c3d771875989bb8e1e3ee33788ba79fda4ea370cabcc6ef72e6517027034aa0c"
+      "size": 7698,
+      "sha256": "de50ec9477d46efc3373befd4e8ee8c3566c6dc17e1d43846ae746d6eaa29cb7"
     },
     {
       "path": "tasks/JadeScan/script_task.py",
-      "size": 15541,
-      "sha256": "e354ea06853dad5bd786f51b60f6b871c680c1152270128d8a6d377339225530"
+      "size": 16404,
+      "sha256": "55e59f36e00d42e20845c7d41dc42e76c1d3f15d1dbae19d86492ca4d18ac8c6"
     },
     {
       "path": "tasks/KekkaiActivation/a/a_a_activate_gray.png",
