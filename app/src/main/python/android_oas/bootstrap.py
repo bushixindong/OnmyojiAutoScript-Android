@@ -610,6 +610,12 @@ def _task_config(name,settings):
     # Normalize them with the real validator before presenting an editable form.
     value=type(model).model_validate(model.model_dump()).model_dump(mode='json')
     schema=type(model).model_json_schema()
+    if name == 'JadeScan':
+        from tasks.JadeScan.scan import report_path
+        try:
+            schema['jadeReport'] = report_path(settings.config_name).read_text(encoding='utf-8')
+        except OSError:
+            schema['jadeReport'] = '暂无扫描记录'
     desktop_fields={}
     if name=='Hyakkiyakou':
         from android_oas.hyakkiyakou import DESKTOP_FIELDS

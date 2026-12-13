@@ -1,6 +1,7 @@
 # SPDX-License-Identifier: GPL-3.0-only
 # Generated from OASX/lib/translation/cn_parts. See UI_SOURCE.md.
 TRANSLATIONS = {'About': '关于',
+ 'JadeScan': '勾协统计',
  'AbyssShadows': '狭间暗域',
  'Activity Task': '限时活动',
  'ActivityShikigami': '当期爬塔',

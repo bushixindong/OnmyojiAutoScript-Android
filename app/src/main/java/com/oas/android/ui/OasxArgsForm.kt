@@ -308,6 +308,15 @@ fun OasxTaskParameterPanel(
                 contentPadding = PaddingValues(start = 6.dp, end = 6.dp, top = 4.dp, bottom = 12.dp + imeBottom),
                 verticalArrangement = Arrangement.spacedBy(10.dp)
             ) {
+                if (id == "JadeScan") {
+                    item(key = "jade-report") {
+                        Column(Modifier.fillMaxWidth().padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                            Text("勾协统计", style = MaterialTheme.typography.titleMedium)
+                            Text("仅查看未发出的勾协。跳过抢先体验服和注销中的角色。建议使用独立配置。扫描会切换账号，完成后请检查当前登录状态。", style = MaterialTheme.typography.bodySmall)
+                            Text(form.rootSchema.optString("jadeReport", "暂无扫描记录"), style = MaterialTheme.typography.bodyMedium)
+                        }
+                    }
+                }
                 if(supportsProfiles) {
                     item(key = "$id-quick-profiles") {
                         TaskQuickProfilesBar(
