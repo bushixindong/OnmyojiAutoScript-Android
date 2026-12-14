@@ -1,5 +1,5 @@
 {
-  "runtimeVersion": "1.0.6.19",
+  "runtimeVersion": "1.0.6.20",
   "tasks": [
     "AbyssShadows",
     "ActivityShikigami",
@@ -68,13 +68,13 @@
     "WeeklyTrifles"
   ],
   "taskCount": 65,
-  "fileCount": 4363,
-  "unpackedBytes": 61520077,
+  "fileCount": 4365,
+  "unpackedBytes": 61534698,
   "portabilityEdits": {
     "tasks/Component/SwitchAccount/switch_account.py": "from adbutils import device",
     "tasks/Quiz/script_task.py": "from module.device.screenshot import Screenshot"
   },
-  "archiveSha256": "24db46c4b920d112add6d8132062a67bcfdbbd4f8468a9051e698a0c79fffc7c",
+  "archiveSha256": "382e520140b143603da0829d0fb565e60508970ecf7cf0b247cdddc2df739989",
   "thirdPartyImports": [
     "Crypto",
     "PIL",
@@ -6903,8 +6903,8 @@
     },
     {
       "path": "tasks/Chess/runtime/economy.py",
-      "size": 54100,
-      "sha256": "d2b321a75001687de5c846f0183796fe9dcab909ce006487e7f767e61e54fde0"
+      "size": 54529,
+      "sha256": "bc18738310c8cb2bb52d5b251b0c8caaa8b4b07f1e1198cec735fe902b267ffc"
     },
     {
       "path": "tasks/Chess/runtime/events.py",
@@ -6918,8 +6918,8 @@
     },
     {
       "path": "tasks/Chess/runtime/hand_operations.py",
-      "size": 122691,
-      "sha256": "a6f7c53ec144117122ac625b22e6a3ae2dcfa58926da135520bafa7ee1076520"
+      "size": 125401,
+      "sha256": "a639dc3d77fe54d22bf78e9e107b3c749ab6f4f6d138f7344b034f4d85d04e92"
     },
     {
       "path": "tasks/Chess/runtime/hyakki_draft.py",
@@ -6943,8 +6943,8 @@
     },
     {
       "path": "tasks/Chess/runtime/round_state.py",
-      "size": 24830,
-      "sha256": "0ee59b86cf75b80fbdf789701bd1880282b8e5f367ccf7f5e9eaeac0eeb0d59a"
+      "size": 25259,
+      "sha256": "baa78f84b059c41e50880fe3a157f58daf24d86ea6cefceacbcff254ecfeec20"
     },
     {
       "path": "tasks/Chess/runtime/settings.py",
@@ -6953,18 +6953,18 @@
     },
     {
       "path": "tasks/Chess/runtime/state.py",
-      "size": 3691,
-      "sha256": "8721d4d6b570abb8af51fc3a4ecf9209a498d427597648664087fbb5a764d6ab"
+      "size": 3826,
+      "sha256": "41769acabd2b250c30fbb265f3ef7eefd2fe0d1715529db9cac6a7ffc4683e59"
     },
     {
       "path": "tasks/Chess/runtime/state_loop.py",
-      "size": 16753,
-      "sha256": "2b7604577f6e51d6a5d3b2399c498f2992cba503ab52a48eca22ec893d9a89f9"
+      "size": 16862,
+      "sha256": "270e6f92ef65704d2c5deffcadce75712da5e3a3c542973f2c710906098cc9e4"
     },
     {
       "path": "tasks/Chess/script_task.py",
-      "size": 47453,
-      "sha256": "9b2c0564c07aa20e086243147c16172facc19d3685da293cebbac8b8e79137fb"
+      "size": 47953,
+      "sha256": "cc10e78348ea8a9d35c6b95ad2a0c4599d056ff13d738a4f20924c640bf9c1e0"
     },
     {
       "path": "tasks/Chess/shikigami/card/card_aoandon.png",
@@ -7663,13 +7663,13 @@
     },
     {
       "path": "tasks/Chess/strategy/lineup_strategy.json",
-      "size": 6859,
-      "sha256": "86f423aca72df89da7c32f0afe86b6a01796a134a00c6e8cea673fd70a2067e7"
+      "size": 6766,
+      "sha256": "64ba06ef766bd4c6b1ba16d72ccc72d842ee16bc5c74967d2eda66500a1634ec"
     },
     {
       "path": "tasks/Chess/strategy/shikigami_catalog.py",
       "size": 12878,
-      "sha256": "8ca1b44ad6de74c3371be88b601be85b35625549ed1c6f6ae4a92807d5521e4a"
+      "sha256": "a8d04925b215f9654103e4ae042150838874e86ccc9f0b349de5e6c4588ea855"
     },
     {
       "path": "tasks/Chess/strategy/soul_catalog.py",
@@ -21945,6 +21945,16 @@
       "path": "onepush/providers/wechatworkbot.py",
       "size": 1134,
       "sha256": "f7680a86760188f80cc89b35e3eaaf04c939b0a3bad53a4048d5c64af2f54b5e"
+    },
+    {
+      "path": "tasks/Chess/runtime/recovery.py",
+      "size": 8903,
+      "sha256": "c31436badb560911aed2a5a195d85d62a896ec97ce3fb7e4c111674adc0127bd"
+    },
+    {
+      "path": "tasks/Chess/strategy/arakawa.py",
+      "size": 1499,
+      "sha256": "649cea786dd9d84b12d9ff4af6e0ec25486d2180c6626ef0d6f30f1b1cfcb570"
     }
   ]
 }
