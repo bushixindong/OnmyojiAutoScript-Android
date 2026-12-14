@@ -1,5 +1,5 @@
 {
-  "runtimeVersion": "1.0.6.20",
+  "runtimeVersion": "1.0.6.21",
   "tasks": [
     "AbyssShadows",
     "ActivityShikigami",
@@ -69,12 +69,12 @@
   ],
   "taskCount": 65,
   "fileCount": 4365,
-  "unpackedBytes": 61534698,
+  "unpackedBytes": 61535506,
   "portabilityEdits": {
     "tasks/Component/SwitchAccount/switch_account.py": "from adbutils import device",
     "tasks/Quiz/script_task.py": "from module.device.screenshot import Screenshot"
   },
-  "archiveSha256": "382e520140b143603da0829d0fb565e60508970ecf7cf0b247cdddc2df739989",
+  "archiveSha256": "408a505a2b073c08bc7950028a982c1517442a99da0b442a8ac878e1ee4a4762",
   "thirdPartyImports": [
     "Crypto",
     "PIL",
@@ -21618,8 +21618,8 @@
     },
     {
       "path": "assets/i18n/zh-CN.json",
-      "size": 33665,
-      "sha256": "22598032f838e12139e76f16e32513793c31ee06500110606f31ba1c40f5325c"
+      "size": 34473,
+      "sha256": "3e33b836ba40d2b0c972e6f628d94c9d03196958fd84d2d69a1eff0704228388"
     },
     {
       "path": "deploy/adb.py",
