@@ -65,9 +65,6 @@ fun TaskStatusPanel(controller: OasController, onEdit: (String) -> Unit, onDevic
             Spacer(Modifier.height(10.dp))
         }
         LazyColumn(Modifier.weight(1f).fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            if (query.isBlank() || "勾协统计".contains(query.trim())) {
-                item(key = "jade-overview") { JadeReportCard(controller) }
-            }
             if(enabled.isEmpty()) {
                 item {
                     EmptyPanel("暂无已启用任务", "在任务页勾选加入计划")
@@ -221,9 +218,6 @@ fun TaskScreen(controller: OasController, onEdit: (String) -> Unit) {
         }
         Spacer(Modifier.height(10.dp))
         LazyColumn(Modifier.weight(1f).fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            if (visible.any { it.id == "JadeScan" }) {
-                item(key = "jade-summary") { JadeReportCard(controller) }
-            }
             if(controller.loading && controller.tasks.isEmpty()) item { LoadingPanel("正在载入完整任务…") }
             if(controller.error.isNotBlank()) item { ErrorPanel(controller.error, controller::refresh) }
 

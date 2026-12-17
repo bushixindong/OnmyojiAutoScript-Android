@@ -202,7 +202,7 @@ jobs:
               'appVersion': app_ver,
               'appVersionCode': app_code,
               'appDownloadUrl': f'https://github.com/{repo}/releases/download/{tag}/OASA-{app_ver}.apk',
-              'appNotes': '总览和任务页新增勾协统计卡片，可查看各区服角色明细、扫描状态并复制报告。' if app_ver == '1.0.6.6' else '',
+              'appNotes': os.environ.get('RUNTIME_NOTES', ''),
           }
           (upd / 'update.json').write_text(json.dumps(payload, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
           with open(os.environ['GITHUB_OUTPUT'], 'a', encoding='utf-8') as out:
@@ -220,7 +220,7 @@ jobs:
           make_latest: true
           fail_on_unmatched_files: true
           name: OASA ${{ steps.meta.outputs.tag }}
-          body: ${{ github.event.inputs.runtime_notes || '总览和任务页新增勾协统计卡片，支持查看角色明细、扫描状态和复制报告。保留 1.0.6.25 运行包。' }}
+          body: ${{ github.event.inputs.runtime_notes || 'OASA Android 正式版' }}
           files: |
             ${{ steps.meta.outputs.apk }}
             ${{ steps.meta.outputs.apk_sha }}

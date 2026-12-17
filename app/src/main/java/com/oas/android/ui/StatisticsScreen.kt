@@ -158,6 +158,8 @@ fun StatisticsPanel(controller: OasController) {
         verticalArrangement = Arrangement.spacedBy(12.dp),
         contentPadding = PaddingValues(bottom = 12.dp)
     ) {
+        // The report is per preset and independent of the daily statistics filter.
+        item(key = "jade-latest") { JadeReportCard(controller) }
         // _HeaderSection: top row (date dropdown + refresh + bold total runtime) + filter row (metric + sort + direction)
         item {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {

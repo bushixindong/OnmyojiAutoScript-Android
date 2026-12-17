@@ -63,7 +63,7 @@ internal fun JadeReportCard(controller: OasController, fallback: String = "") {
                 JadeMetric("已查账号", data.accounts)
             }
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(data.started, Modifier.weight(1f), style = MaterialTheme.typography.bodySmall)
+                Text("最近扫描 · ${data.started}", Modifier.weight(1f), style = MaterialTheme.typography.bodySmall)
                 Text("查看明细  ›", color = MaterialTheme.colorScheme.primary,
                     style = MaterialTheme.typography.labelLarge)
             }
