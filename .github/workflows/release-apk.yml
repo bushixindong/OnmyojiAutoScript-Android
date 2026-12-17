@@ -1,8 +1,6 @@
 name: Build & Release OASA APK
 
 on:
-  push:
-    branches: ['release/oasa-1.0.6.5']
   workflow_dispatch:
     inputs:
       oas_repo:
@@ -17,6 +15,10 @@ on:
         description: 'Release tag to publish (leave empty to use v<versionName>)'
         required: false
         default: ''
+      reuse_published_runtime:
+        description: 'Keep the published runtime when only the Android app changed'
+        type: boolean
+        default: false
       runtime_notes:
         description: 'Release notes'
         required: false
@@ -33,7 +35,7 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Clone upstream OAS
-        if: github.event_name == 'workflow_dispatch'
+        if: ${{ !inputs.reuse_published_runtime }}
         env:
           OAS_REPO: ${{ github.event.inputs.oas_repo || 'bushixindong/OnmyojiAutoScript' }}
           OAS_REF: ${{ github.event.inputs.oas_ref || 'stable' }}
@@ -71,7 +73,7 @@ jobs:
         run: sh tools/build-frames.sh
 
       - name: Export oas-runtime.zip from upstream OAS
-        if: github.event_name == 'workflow_dispatch'
+        if: ${{ !inputs.reuse_published_runtime }}
         env:
           REPO_NAME: ${{ github.repository }}
         run: |
@@ -94,7 +96,7 @@ jobs:
           python3 tools/export-runtime.py --source upstream-oas --same-as-app
 
       - name: Reuse the published engine for the APK-only update
-        if: github.event_name == 'push'
+        if: inputs.reuse_published_runtime
         run: |
           cd app/src/main/assets/runtime
           base="https://github.com/$GITHUB_REPOSITORY/releases/latest/download"
@@ -102,7 +104,6 @@ jobs:
           python3 - <<'PY'
           import hashlib, json, pathlib
           manifest = json.loads(pathlib.Path('manifest.json').read_bytes())
-          assert manifest['runtimeVersion'] == '1.0.6.25'
           assert hashlib.sha256(pathlib.Path('oas-runtime.zip').read_bytes()).hexdigest() == manifest['archiveSha256']
           PY
 
@@ -135,20 +136,24 @@ jobs:
           "${build[@]}" || { sleep 12; "${build[@]}" --refresh-dependencies --info; }
 
       - name: Verify upgrade compatibility with OASA 1.0.6.3
-        if: github.event_name == 'push'
         run: |
           apk=app/build/outputs/apk/release/app-release.apk
           tools="$ANDROID_SDK_ROOT/build-tools/36.0.0"
           "$tools/apksigner" verify --print-certs "$apk" > "$RUNNER_TEMP/cert.txt"
           grep -Fx 'Signer #1 certificate SHA-256 digest: e265b4bbfb1dc5b5d883d24187f7e88dbd7540ef20285ff6faf8fb25652b2843' "$RUNNER_TEMP/cert.txt"
           "$tools/aapt" dump badging "$apk" > "$RUNNER_TEMP/badging.txt"
-          grep -F "package: name='com.oas.android' versionCode='41' versionName='1.0.6.5'" "$RUNNER_TEMP/badging.txt"
+          grep -F "package: name='com.oas.android' " "$RUNNER_TEMP/badging.txt"
           curl -fsSL --retry 3 "https://github.com/$GITHUB_REPOSITORY/releases/latest/download/update.json" -o "$RUNNER_TEMP/current.json"
           python3 - <<'PY'
           import json, os, pathlib
           current = json.loads((pathlib.Path(os.environ['RUNNER_TEMP']) / 'current.json').read_bytes())
-          assert current['appVersionCode'] < 41
-          assert current['runtimeSha256'] == json.loads(pathlib.Path('app/src/main/assets/runtime/manifest.json').read_bytes())['archiveSha256']
+          import re
+          badging = (pathlib.Path(os.environ['RUNNER_TEMP']) / 'badging.txt').read_text()
+          code, version = re.search(r"versionCode='([0-9]+)' versionName='([0-9.]+)'", badging).groups()
+          assert int(code) > current['appVersionCode']
+          assert tuple(map(int, version.split('.'))) > tuple(map(int, current['appVersion'].split('.')))
+          if "${{ inputs.reuse_published_runtime }}" == "true":
+              assert current['runtimeSha256'] == json.loads(pathlib.Path('app/src/main/assets/runtime/manifest.json').read_bytes())['archiveSha256']
           PY
 
       - name: Prepare Release & Hot-Update Artifacts
@@ -197,7 +202,7 @@ jobs:
               'appVersion': app_ver,
               'appVersionCode': app_code,
               'appDownloadUrl': f'https://github.com/{repo}/releases/download/{tag}/OASA-{app_ver}.apk',
-              'appNotes': '总览和任务页新增勾协统计卡片，可查看各区服角色明细、扫描状态并复制报告。' if app_ver == '1.0.6.5' else '',
+              'appNotes': '总览和任务页新增勾协统计卡片，可查看各区服角色明细、扫描状态并复制报告。' if app_ver == '1.0.6.6' else '',
           }
           (upd / 'update.json').write_text(json.dumps(payload, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
           with open(os.environ['GITHUB_OUTPUT'], 'a', encoding='utf-8') as out:
@@ -224,12 +229,13 @@ jobs:
             dist/update/manifest.json
 
       - name: Mirror Hot-Update Assets to GitCode (if GITCODE_TOKEN is set)
-        if: github.event_name == 'workflow_dispatch'
         env:
+          APK_FILE: ${{ steps.meta.outputs.apk }}
+          RELEASE_TAG: ${{ steps.meta.outputs.tag }}
           GITCODE_TOKEN: ${{ secrets.GITCODE_TOKEN }}
         run: |
           python3 tools/sync-gitcode-release.py \
             --update-json dist/update/update.json \
             --runtime-zip dist/update/oas-runtime.zip \
             --manifest-json dist/update/manifest.json \
-            --app-download-url "https://github.com/${{ github.repository }}/releases/latest"
+            --app-download-url "https://github.com/$GITHUB_REPOSITORY/releases/download/$RELEASE_TAG/$(basename "$APK_FILE")"
