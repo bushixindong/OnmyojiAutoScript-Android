@@ -1,6 +1,8 @@
 name: Build & Release OASA APK
 
 on:
+  push:
+    branches: ['release/oasa-1.0.6.5']
   workflow_dispatch:
     inputs:
       oas_repo:
@@ -31,6 +33,7 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Clone upstream OAS
+        if: github.event_name == 'workflow_dispatch'
         env:
           OAS_REPO: ${{ github.event.inputs.oas_repo || 'bushixindong/OnmyojiAutoScript' }}
           OAS_REF: ${{ github.event.inputs.oas_ref || 'stable' }}
@@ -59,7 +62,7 @@ jobs:
           echo "Using sdkmanager: $SDKMANAGER"
           yes | "$SDKMANAGER" --sdk_root="$SDK_ROOT" --licenses >/dev/null || true
           "$SDKMANAGER" --sdk_root="$SDK_ROOT" "platforms;android-36" "build-tools;36.0.0" "ndk;27.2.12479018"
-          "$SDKMANAGER" --sdk_root="$SDK_ROOT" "platforms;android-37" || true
+          "$SDKMANAGER" --sdk_root="$SDK_ROOT" "platforms;android-37.0" || "$SDKMANAGER" --sdk_root="$SDK_ROOT" "platforms;android-37"
           echo "ANDROID_SDK_ROOT=$SDK_ROOT" >> "$GITHUB_ENV"
           echo "ANDROID_HOME=$SDK_ROOT" >> "$GITHUB_ENV"
           echo "ANDROID_NDK_HOME=$SDK_ROOT/ndk/27.2.12479018" >> "$GITHUB_ENV"
@@ -68,6 +71,7 @@ jobs:
         run: sh tools/build-frames.sh
 
       - name: Export oas-runtime.zip from upstream OAS
+        if: github.event_name == 'workflow_dispatch'
         env:
           REPO_NAME: ${{ github.repository }}
         run: |
@@ -89,7 +93,20 @@ jobs:
           rm -f /tmp/prev-runtime.zip
           python3 tools/export-runtime.py --source upstream-oas --same-as-app
 
-      - name: Decode release signing keystore (if configured)
+      - name: Reuse the published engine for the APK-only update
+        if: github.event_name == 'push'
+        run: |
+          cd app/src/main/assets/runtime
+          base="https://github.com/$GITHUB_REPOSITORY/releases/latest/download"
+          curl -fsSL --retry 3 "$base/oas-runtime.zip" -o oas-runtime.zip
+          python3 - <<'PY'
+          import hashlib, json, pathlib
+          manifest = json.loads(pathlib.Path('manifest.json').read_bytes())
+          assert manifest['runtimeVersion'] == '1.0.6.25'
+          assert hashlib.sha256(pathlib.Path('oas-runtime.zip').read_bytes()).hexdigest() == manifest['archiveSha256']
+          PY
+
+      - name: Configure release signing
         env:
           KEYSTORE_B64: ${{ secrets.SIGNING_KEYSTORE_BASE64 }}
           STORE_PASS: ${{ secrets.SIGNING_STORE_PASSWORD }}
@@ -107,7 +124,8 @@ jobs:
           EOF
             echo "Release keystore configured."
           else
-            echo "WARNING: SIGNING_KEYSTORE_BASE64 secret not set; falling back to debug signing."
+            echo "::error::Missing release signing key"
+            exit 1
           fi
 
       - name: Build Release APK
@@ -115,10 +133,27 @@ jobs:
           chmod +x gradlew
           ./gradlew :app:assembleRelease -PpythonExecutable="$(which python3)" --console=plain --no-daemon
 
+      - name: Verify upgrade compatibility with OASA 1.0.6.3
+        if: github.event_name == 'push'
+        run: |
+          apk=app/build/outputs/apk/release/app-release.apk
+          tools="$ANDROID_SDK_ROOT/build-tools/36.0.0"
+          "$tools/apksigner" verify --print-certs "$apk" > "$RUNNER_TEMP/cert.txt"
+          grep -Fx 'Signer #1 certificate SHA-256 digest: e265b4bbfb1dc5b5d883d24187f7e88dbd7540ef20285ff6faf8fb25652b2843' "$RUNNER_TEMP/cert.txt"
+          "$tools/aapt" dump badging "$apk" > "$RUNNER_TEMP/badging.txt"
+          grep -F "package: name='com.oas.android' versionCode='41' versionName='1.0.6.5'" "$RUNNER_TEMP/badging.txt"
+          curl -fsSL --retry 3 "https://github.com/$GITHUB_REPOSITORY/releases/latest/download/update.json" -o "$RUNNER_TEMP/current.json"
+          python3 - <<'PY'
+          import json, os, pathlib
+          current = json.loads((pathlib.Path(os.environ['RUNNER_TEMP']) / 'current.json').read_bytes())
+          assert current['appVersionCode'] < 41
+          assert current['runtimeSha256'] == json.loads(pathlib.Path('app/src/main/assets/runtime/manifest.json').read_bytes())['archiveSha256']
+          PY
+
       - name: Prepare Release & Hot-Update Artifacts
         id: meta
         env:
-          RUNTIME_NOTES: ${{ github.event.inputs.runtime_notes || 'OASA Android 正式版' }}
+          RUNTIME_NOTES: ${{ github.event.inputs.runtime_notes || '优化勾协统计的区服遍历与合服角色选择。' }}
           INPUT_TAG: ${{ github.event.inputs.release_tag }}
           REPO_NAME: ${{ github.repository }}
         run: |
@@ -161,7 +196,7 @@ jobs:
               'appVersion': app_ver,
               'appVersionCode': app_code,
               'appDownloadUrl': f'https://github.com/{repo}/releases/download/{tag}/OASA-{app_ver}.apk',
-              'appNotes': '',
+              'appNotes': '总览和任务页新增勾协统计卡片，可查看各区服角色明细、扫描状态并复制报告。' if app_ver == '1.0.6.5' else '',
           }
           (upd / 'update.json').write_text(json.dumps(payload, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
           with open(os.environ['GITHUB_OUTPUT'], 'a', encoding='utf-8') as out:
@@ -175,8 +210,11 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           tag_name: ${{ steps.meta.outputs.tag }}
+          target_commitish: ${{ github.sha }}
+          make_latest: true
+          fail_on_unmatched_files: true
           name: OASA ${{ steps.meta.outputs.tag }}
-          body: ${{ github.event.inputs.runtime_notes || 'OASA Android 正式版' }}
+          body: ${{ github.event.inputs.runtime_notes || '总览和任务页新增勾协统计卡片，支持查看角色明细、扫描状态和复制报告。保留 1.0.6.25 运行包。' }}
           files: |
             ${{ steps.meta.outputs.apk }}
             ${{ steps.meta.outputs.apk_sha }}
@@ -185,6 +223,7 @@ jobs:
             dist/update/manifest.json
 
       - name: Mirror Hot-Update Assets to GitCode (if GITCODE_TOKEN is set)
+        if: github.event_name == 'workflow_dispatch'
         env:
           GITCODE_TOKEN: ${{ secrets.GITCODE_TOKEN }}
         run: |

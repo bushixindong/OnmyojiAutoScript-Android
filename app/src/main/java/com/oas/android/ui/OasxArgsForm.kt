@@ -311,9 +311,8 @@ fun OasxTaskParameterPanel(
                 if (id == "JadeScan") {
                     item(key = "jade-report") {
                         Column(Modifier.fillMaxWidth().padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                            Text("勾协统计", style = MaterialTheme.typography.titleMedium)
+                            JadeReportCard(controller, form.rootSchema.optString("jadeReport", "暂无扫描记录"))
                             Text("仅统计 30 级及以上角色未发出的勾协。跳过抢先体验服、注销中和等级不明的角色。建议使用独立配置。扫描会切换账号，完成后请检查当前登录状态。", style = MaterialTheme.typography.bodySmall)
-                            Text(form.rootSchema.optString("jadeReport", "暂无扫描记录"), style = MaterialTheme.typography.bodyMedium)
                         }
                     }
                 }
