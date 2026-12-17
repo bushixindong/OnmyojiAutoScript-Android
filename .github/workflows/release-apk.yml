@@ -131,7 +131,8 @@ jobs:
       - name: Build Release APK
         run: |
           chmod +x gradlew
-          ./gradlew :app:assembleRelease -PpythonExecutable="$(which python3)" --console=plain --no-daemon
+          build=(./gradlew :app:assembleRelease -PpythonExecutable="$(which python3)" --console=plain --no-daemon)
+          "${build[@]}" || { sleep 12; "${build[@]}" --refresh-dependencies --info; }
 
       - name: Verify upgrade compatibility with OASA 1.0.6.3
         if: github.event_name == 'push'
