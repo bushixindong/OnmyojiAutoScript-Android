@@ -19,6 +19,10 @@ on:
         description: 'Keep the published runtime when only the Android app changed'
         type: boolean
         default: false
+      runtime_version:
+        description: 'Runtime version for a combined APK and script release (blank for automatic increment)'
+        required: false
+        default: ''
       runtime_notes:
         description: 'Release notes'
         required: false
@@ -76,6 +80,7 @@ jobs:
         if: ${{ !inputs.reuse_published_runtime }}
         env:
           REPO_NAME: ${{ github.repository }}
+          RUNTIME_VERSION: ${{ inputs.runtime_version }}
         run: |
           mkdir -p upstream-oas/toolkit/Lib/site-packages
           pip install --no-deps --target upstream-oas/toolkit/Lib/site-packages paho-mqtt==1.6.1 onepush==1.3.0
@@ -93,7 +98,11 @@ jobs:
                       target.write_bytes(zf.read(member.filename))
           PY
           rm -f /tmp/prev-runtime.zip
-          python3 tools/export-runtime.py --source upstream-oas --same-as-app
+          if [ -n "$RUNTIME_VERSION" ]; then
+            python3 tools/export-runtime.py --source upstream-oas --runtime-version "$RUNTIME_VERSION"
+          else
+            python3 tools/export-runtime.py --source upstream-oas
+          fi
 
       - name: Reuse the published engine for the APK-only update
         if: inputs.reuse_published_runtime
@@ -152,8 +161,11 @@ jobs:
           code, version = re.search(r"versionCode='([0-9]+)' versionName='([0-9.]+)'", badging).groups()
           assert int(code) > current['appVersionCode']
           assert tuple(map(int, version.split('.'))) > tuple(map(int, current['appVersion'].split('.')))
+          runtime = json.loads(pathlib.Path('app/src/main/assets/runtime/manifest.json').read_bytes())
           if "${{ inputs.reuse_published_runtime }}" == "true":
-              assert current['runtimeSha256'] == json.loads(pathlib.Path('app/src/main/assets/runtime/manifest.json').read_bytes())['archiveSha256']
+              assert current['runtimeSha256'] == runtime['archiveSha256']
+          else:
+              assert tuple(map(int, runtime['runtimeVersion'].split('.'))) > tuple(map(int, current['runtimeVersion'].split('.')))
           PY
 
       - name: Prepare Release & Hot-Update Artifacts

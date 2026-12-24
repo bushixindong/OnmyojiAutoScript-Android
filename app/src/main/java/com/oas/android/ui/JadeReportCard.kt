@@ -3,6 +3,7 @@ package com.oas.android.ui
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -10,6 +11,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -21,7 +23,8 @@ import kotlinx.coroutines.withContext
 @Composable
 internal fun JadeReportCard(controller: OasController, fallback: String = "") {
     val preset = controller.activePreset
-    val dir = LocalContext.current.filesDir
+    val context = LocalContext.current
+    val dir = context.filesDir
     val active = controller.active
     val running = controller.tasks.any { it.id == "JadeScan" && it.running }
     var report by remember(preset) { mutableStateOf<JadeReport?>(null) }
@@ -46,6 +49,14 @@ internal fun JadeReportCard(controller: OasController, fallback: String = "") {
         }
         return
     }
+    val marks = remember(context) { context.getSharedPreferences("jade_sent", 0) }
+    var sent by remember(marks, preset, data.scanId) {
+        mutableStateOf(
+            if (marks.getString("scan:$preset", null) == data.scanId)
+                marks.getStringSet("sent:$preset", emptySet()).orEmpty().toSet()
+            else emptySet()
+        )
+    }
     val state = if (data.state.startsWith("扫描中") && !active && !running) "扫描未完成" else data.state
     Card(onClick = { details = true }, modifier = Modifier.fillMaxWidth(),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer)) {
@@ -62,6 +73,15 @@ internal fun JadeReportCard(controller: OasController, fallback: String = "") {
                 JadeMetric("已查角色", data.roles)
                 JadeMetric("已查账号", data.accounts)
             }
+            if (data.total > 0) {
+                val counts = data.items.groupingBy { it.kind }.eachCount()
+                val sentCount = data.items.count { it.id in sent }
+                val summary = JadeKind.entries.mapNotNull { kind ->
+                    counts[kind]?.let { "${kind.label} $it" }
+                } + "已送出 $sentCount/${data.total}"
+                Text(summary.joinToString(" · "), style = MaterialTheme.typography.bodySmall,
+                    modifier = Modifier.padding(bottom = 8.dp))
+            }
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text("最近扫描 · ${data.started}", Modifier.weight(1f), style = MaterialTheme.typography.bodySmall)
                 Text("查看明细  ›", color = MaterialTheme.colorScheme.primary,
@@ -69,7 +89,13 @@ internal fun JadeReportCard(controller: OasController, fallback: String = "") {
             }
         }
     }
-    if (details) JadeDetails(data, state, preset) { details = false }
+    if (details) {
+        JadeDetails(data, state, preset, sent, onSentChange = { item, checked ->
+            sent = if (checked) sent + item.id else sent - item.id
+            marks.edit().putString("scan:$preset", data.scanId)
+                .putStringSet("sent:$preset", sent).apply()
+        }, close = { details = false })
+    }
 }
 
 @Composable
@@ -82,10 +108,13 @@ private fun RowScope.JadeMetric(label: String, value: Int, highlight: Boolean = 
 }
 
 @Composable
-private fun JadeDetails(data: JadeReport, state: String, preset: String, close: () -> Unit) {
+private fun JadeDetails(
+    data: JadeReport, state: String, preset: String, sent: Set<String>,
+    onSentChange: (JadeItem, Boolean) -> Unit, close: () -> Unit
+) {
     val clipboard = LocalClipboardManager.current
     var expanded by rememberSaveable(data.started) { mutableStateOf(false) }
-    var copied by remember(data.raw) { mutableStateOf(false) }
+    var copied by remember(data, sent) { mutableStateOf(false) }
     Dialog(onDismissRequest = close) {
         Surface(shape = MaterialTheme.shapes.extraLarge) {
             Column(Modifier.fillMaxWidth().padding(18.dp)) {
@@ -108,6 +137,19 @@ private fun JadeDetails(data: JadeReport, state: String, preset: String, close: 
                             Text("${hit.count} 个", style = MaterialTheme.typography.titleMedium,
                                 color = MaterialTheme.colorScheme.primary)
                         }
+                        hit.items.forEach { item ->
+                            val checked = item.id in sent
+                            Row(
+                                Modifier.fillMaxWidth().heightIn(min = 48.dp)
+                                    .toggleable(checked, role = Role.Checkbox) { onSentChange(item, it) },
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Checkbox(checked = checked, onCheckedChange = null)
+                                Text(item.label, Modifier.weight(1f).padding(horizontal = 8.dp),
+                                    style = MaterialTheme.typography.bodyMedium)
+                                Text("已送出", style = MaterialTheme.typography.labelMedium)
+                            }
+                        }
                         HorizontalDivider()
                     }
                     if (data.notes.isNotEmpty()) {
@@ -123,7 +165,7 @@ private fun JadeDetails(data: JadeReport, state: String, preset: String, close: 
                 }
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
                     TextButton(onClick = {
-                        clipboard.setText(AnnotatedString(data.raw))
+                        clipboard.setText(AnnotatedString(data.copyText(sent)))
                         copied = true
                     }) { Text(if (copied) "已复制" else "复制报告") }
                     TextButton(onClick = close) { Text("关闭") }
