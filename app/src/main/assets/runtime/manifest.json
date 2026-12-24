@@ -1,5 +1,5 @@
 {
-  "runtimeVersion": "1.0.6.25",
+  "runtimeVersion": "1.0.6.26",
   "tasks": [
     "AbyssShadows",
     "ActivityShikigami",
@@ -69,12 +69,12 @@
   ],
   "taskCount": 65,
   "fileCount": 4365,
-  "unpackedBytes": 61540733,
+  "unpackedBytes": 61542208,
   "portabilityEdits": {
     "tasks/Component/SwitchAccount/switch_account.py": "from adbutils import device",
     "tasks/Quiz/script_task.py": "from module.device.screenshot import Screenshot"
   },
-  "archiveSha256": "d7c6eaf4fe256fe348352eea5efeffeb67abcc25c217cc5a9bc89fbd8ea26e55",
+  "archiveSha256": "ab205f4e6e692989adf0f7acb10dde81a5cd331bb6ebe5d0411bed304992c03a",
   "thirdPartyImports": [
     "Crypto",
     "PIL",
@@ -1817,6 +1817,11 @@
       "sha256": "614bfeebcf3bdf23f41364a7d773d174fc4b5125f111e74e4b0a5f4c5c0bca1b"
     },
     {
+      "path": "tasks/ActivityShikigami/activities/gridwalk.py",
+      "size": 6759,
+      "sha256": "1344acdcfc3a6ff60433cb06d0e166e808979dfcce7f46ff32ea2c86a5eebb3a"
+    },
+    {
       "path": "tasks/ActivityShikigami/activities/normal.py",
       "size": 20598,
       "sha256": "a9544d1ef382be494e00a726d07ba996372c828a4a7c8e4ba1bf95fee475e902"
@@ -2222,6 +2227,11 @@
       "sha256": "21a58524a6370359efbbc54d156ad9265ec706da53aef99d243f3f154445d78e"
     },
     {
+      "path": "tasks/ActivityShikigami/as/exploration/exploration_event_story_skip_ensure.png",
+      "size": 6722,
+      "sha256": "2527fbbce4994c99fc5bd252ed0eac746ed342a43a5b7e0995cbdd34633953fb"
+    },
+    {
       "path": "tasks/ActivityShikigami/as/exploration/exploration_exp_branch.png",
       "size": 3060,
       "sha256": "a709b7265e9155074f37ca30cb61be6a1f25f023e8c45a5942c3933b397a1704"
@@ -2372,6 +2382,71 @@
       "sha256": "9d698ff284800fcbb0f57f4b2f987454c8372d66df887d0aeb7281671a589aca"
     },
     {
+      "path": "tasks/ActivityShikigami/as/gridwalk/click.json",
+      "size": 177,
+      "sha256": "b8c58c8444c8776e7246ef8a6ce5f103740344c555ea7fbd2d236b0d5c4c99eb"
+    },
+    {
+      "path": "tasks/ActivityShikigami/as/gridwalk/gridwalk_act_to_gridwalk_main.png",
+      "size": 14519,
+      "sha256": "502479150961288785f1ba81333d0633a70e1e7a960b19b34f9068acdd7faf7d"
+    },
+    {
+      "path": "tasks/ActivityShikigami/as/gridwalk/gridwalk_gridwalk_to_records.png",
+      "size": 3770,
+      "sha256": "423d789d3ab910c2381f1d5c05c35ebbd0c00186067a59595257c91e7d65acc1"
+    },
+    {
+      "path": "tasks/ActivityShikigami/as/gridwalk/gridwalk_gw_battle_fire.png",
+      "size": 8750,
+      "sha256": "8537f4c3a46b7a44b1aa01faf19953121fa87477d540e1ad82ed7a84aa8a14c5"
+    },
+    {
+      "path": "tasks/ActivityShikigami/as/gridwalk/gridwalk_gw_battle_to_records.png",
+      "size": 3837,
+      "sha256": "9dfa87ad30e1a5e5211c171e89e8a956def5e9a2b9f092252760ebbfca2e9d23"
+    },
+    {
+      "path": "tasks/ActivityShikigami/as/gridwalk/gridwalk_gw_to_next_floor.png",
+      "size": 27194,
+      "sha256": "e0d6f0ccc440c68e5efb18623cbf51cdf3436334cdac9310d889026ea84fa934"
+    },
+    {
+      "path": "tasks/ActivityShikigami/as/gridwalk/gridwalk_lock.png",
+      "size": 2355,
+      "sha256": "ead97503382e6aef1b1bd54f78a3afb947b7d23371aa3ff6bab2a04058203f6b"
+    },
+    {
+      "path": "tasks/ActivityShikigami/as/gridwalk/gridwalk_lock_battle.png",
+      "size": 2443,
+      "sha256": "bf44e272e8a867aafddc45a2073d3d14daafb630552c54f91b43afb2faeef52b"
+    },
+    {
+      "path": "tasks/ActivityShikigami/as/gridwalk/gridwalk_unlock.png",
+      "size": 2282,
+      "sha256": "a5e87cf56b28945565e9a2cead21915e0f13a2b44eb1acbf45988d083daa4baf"
+    },
+    {
+      "path": "tasks/ActivityShikigami/as/gridwalk/gridwalk_unlock_battle.png",
+      "size": 2348,
+      "sha256": "5483a2b48168fbb3c077a48620a56f411b6e323084ed961cea8c9e879fe16570"
+    },
+    {
+      "path": "tasks/ActivityShikigami/as/gridwalk/image.json",
+      "size": 2214,
+      "sha256": "94949bb2f9196245f3a266a4be6e3544c151754570f304742bcf193c98c606d8"
+    },
+    {
+      "path": "tasks/ActivityShikigami/as/gridwalk/ocr.json",
+      "size": 206,
+      "sha256": "fd59f333cadf1a1e66f99f8d5bd14aa93061a2fff03cfa092e937589e6c3fbea"
+    },
+    {
+      "path": "tasks/ActivityShikigami/as/gridwalk/pages.json",
+      "size": 302,
+      "sha256": "ee8b725107c2fbe927ef5b2b0883be49548da296993cc88fe02952675bd59a6a"
+    },
+    {
       "path": "tasks/ActivityShikigami/as/image.json",
       "size": 710,
       "sha256": "56173559d2a5cf9f257e9bfcf8c718947b55fe381dc08a230b5f1490ca4ef581"
@@ -2432,6 +2507,11 @@
       "sha256": "f81bd875416705c65292cac6a39fdbbff45545beef9250a7129ec7c140435b1d"
     },
     {
+      "path": "tasks/ActivityShikigami/as/navigation/page_check_gridwalk.png",
+      "size": 14793,
+      "sha256": "992e3e272c1f49ae7acb457e38d20d020301bd7f88ba9aa7b661f0d3b26b4755"
+    },
+    {
       "path": "tasks/ActivityShikigami/as/navigation/page_check_richman.png",
       "size": 10425,
       "sha256": "4a84aad63f071ef75b951637a5ec653b9ad25b61be61bf081f95b874e2ba9e35"
@@ -2440,6 +2520,11 @@
       "path": "tasks/ActivityShikigami/as/navigation/page_main_goto_activity.png",
       "size": 8188,
       "sha256": "6784ba0d34a17a75c594541db05825edb28d5876eb1e3a44b634971a5785a150"
+    },
+    {
+      "path": "tasks/ActivityShikigami/as/navigation/scatter.json",
+      "size": 341,
+      "sha256": "a26158206254206d92ce5b3af066924d0b42e73976f41f7bff05848423d6bc3c"
     },
     {
       "path": "tasks/ActivityShikigami/as/navigation/ui_ui_back_general_1.png",
@@ -2495,6 +2580,11 @@
       "path": "tasks/ActivityShikigami/as/richman/pages.json",
       "size": 304,
       "sha256": "5709432aa55dfc50f7d6ef3538aa84eeeddc2c773a8b302d4cd1a459a8a58487"
+    },
+    {
+      "path": "tasks/ActivityShikigami/as/richman/richman_act_to_gridwalk_main.png",
+      "size": 13412,
+      "sha256": "09ca0c0181fad08962abc89c09f35d40abe0943e60f06ad4c6a226566baa3029"
     },
     {
       "path": "tasks/ActivityShikigami/as/richman/rm_cinque_not_enough.png",
@@ -3282,6 +3372,11 @@
       "sha256": "cdcedf278fc96e82c3a51a377d6516adc976838a8c4ab724adf60aed4e14f4d6"
     },
     {
+      "path": "tasks/BorrowShikigami/prologue.py",
+      "size": 11711,
+      "sha256": "49075e1676c9efee6cb90f26abdb712ad8715fa27a20609dfbcf4bd77fa83e4e"
+    },
+    {
       "path": "tasks/BorrowShikigami/res/click.json",
       "size": 2828,
       "sha256": "a8882fd89f607f71e31fb49217d63e8ad9413f5c101146a9fa6ff5b27230a5af"
@@ -3300,6 +3395,11 @@
       "path": "tasks/BorrowShikigami/res/res_account_level_seven.png",
       "size": 629,
       "sha256": "736b6c098a4e14eab727e912efd7fc91d84b47c9e46106f372dcd726ce23cb72"
+    },
+    {
+      "path": "tasks/BorrowShikigami/res/res_audio_pack_popup.png",
+      "size": 14827,
+      "sha256": "215ab5bd6b7cd24744c8b9e71481c73090bb25713f1472a36e033c0ec506a2a6"
     },
     {
       "path": "tasks/BorrowShikigami/res/res_beginner_borrow_entry.png",
@@ -3352,6 +3452,126 @@
       "sha256": "86ea54b1028f26ddf9085469157ad101c982d9355ce2c91b1881f69b463a99e1"
     },
     {
+      "path": "tasks/BorrowShikigami/res/res_deploy_tray_open.png",
+      "size": 9174,
+      "sha256": "7956f188bae559684b0a382d91083594e481f27ce715e51fed1f02877e71aade"
+    },
+    {
+      "path": "tasks/BorrowShikigami/res/res_deploy_ubume_assist.png",
+      "size": 2640,
+      "sha256": "b630df362ef9cd15133dfdaf8f0b11b2a913deb615ca21c416bbd1a0c03e7297"
+    },
+    {
+      "path": "tasks/BorrowShikigami/res/res_deploy_ubume_deployed.png",
+      "size": 8511,
+      "sha256": "ba9e10a2bb616316bea1ee57bc81be83c1766e637f2e67fb1f3d5516500b4b04"
+    },
+    {
+      "path": "tasks/BorrowShikigami/res/res_prologue_battle_continue.png",
+      "size": 9618,
+      "sha256": "883030b34c77f140ff20f7cff8b974b5d447946cebb4108b2f2a0e4b000d0114"
+    },
+    {
+      "path": "tasks/BorrowShikigami/res/res_prologue_battle_manual.png",
+      "size": 5285,
+      "sha256": "899b25936c411749a463cc09bf659807ee937e32b0e092cf8bbbc0a0f79a328e"
+    },
+    {
+      "path": "tasks/BorrowShikigami/res/res_prologue_dialogue_kohaku.png",
+      "size": 4464,
+      "sha256": "3448e0e262d58c18146d94eb7e4574110a7f529aa5cabd01bf82410ee5175e04"
+    },
+    {
+      "path": "tasks/BorrowShikigami/res/res_prologue_dialogue_seimei.png",
+      "size": 5096,
+      "sha256": "79ff5c34e749f6015d4b99a78fb0f3140a5a294a8476b8182b94fcff49eda765"
+    },
+    {
+      "path": "tasks/BorrowShikigami/res/res_prologue_enemy_target.png",
+      "size": 2854,
+      "sha256": "9e4771a9b1cc6a4bbd84dcf76efc85064866296d36eb66dfe4e0cf49ea0078ea"
+    },
+    {
+      "path": "tasks/BorrowShikigami/res/res_prologue_seimei_shield_target.png",
+      "size": 3434,
+      "sha256": "51b9d4fa4b5b42a56e3494ddbd8cbb289f925356fea1847975b3cca051da561d"
+    },
+    {
+      "path": "tasks/BorrowShikigami/res/res_prologue_skill_blizzard.png",
+      "size": 6627,
+      "sha256": "51f934f76367a522b8b94de33cefefcd98258b3fd1047f3de9bab0c3900b3f99"
+    },
+    {
+      "path": "tasks/BorrowShikigami/res/res_prologue_skill_shield.png",
+      "size": 7078,
+      "sha256": "2de91d0e6f0771a0df77837e7190d8166098e8de8fc8f76995468f05fb746cec"
+    },
+    {
+      "path": "tasks/BorrowShikigami/res/res_prologue_summon_draw.png",
+      "size": 10882,
+      "sha256": "b210d392b5b951b6ed56cb4c007ded542e21c283319c6db53f10dadecee2ee2d"
+    },
+    {
+      "path": "tasks/BorrowShikigami/res/res_prologue_summon_jade.png",
+      "size": 7088,
+      "sha256": "36a9c0a00dfb027d38b413ec9fbcea8a493b3ac7c7298f0b2e4454ce20dfba0e"
+    },
+    {
+      "path": "tasks/BorrowShikigami/res/res_prologue_summon_lantern.png",
+      "size": 4096,
+      "sha256": "f8a35bc83dbca98f6f9b7da5221026432247eb118a7681d9fdeed2f808bfd18b"
+    },
+    {
+      "path": "tasks/BorrowShikigami/res/res_prologue_summon_mystery.png",
+      "size": 7324,
+      "sha256": "67250c4c6a1ef6bd95177cfa470267f8acc30f425a4eb3b5af631d13ee11ab28"
+    },
+    {
+      "path": "tasks/BorrowShikigami/res/res_prologue_summon_normal.png",
+      "size": 7392,
+      "sha256": "5e36dd46728278be91c40d76669df4f1bd05d959f90330db17056f91d95c906e"
+    },
+    {
+      "path": "tasks/BorrowShikigami/res/res_prologue_summon_room.png",
+      "size": 5250,
+      "sha256": "82937605a979a0be9dbaa61212c1689d88078e6f42d2d8573f42e2fb7beed7bd"
+    },
+    {
+      "path": "tasks/BorrowShikigami/res/res_prologue_tip_action_bar.png",
+      "size": 16096,
+      "sha256": "a0f7e0f2b569c788cc2ae7dc99e4ae07bab7312ca370aa561748f68fde94919d"
+    },
+    {
+      "path": "tasks/BorrowShikigami/res/res_prologue_tip_basic_skill.png",
+      "size": 17742,
+      "sha256": "bcdd73cd85e6340e9d0f4fd3bb1981a7b980cda509895f44c507ab2efeaa250a"
+    },
+    {
+      "path": "tasks/BorrowShikigami/res/res_prologue_tip_cooldown.png",
+      "size": 18107,
+      "sha256": "22236a3063f13f00cf6e54807c57a7503f73c355cb9d8ac65bc1a581da2d7b64"
+    },
+    {
+      "path": "tasks/BorrowShikigami/res/res_prologue_tip_orb_1.png",
+      "size": 20992,
+      "sha256": "7acd45699872c03be959f3351103da31eb9da40ec08aeb9a3523a84a7cbeac3f"
+    },
+    {
+      "path": "tasks/BorrowShikigami/res/res_prologue_tip_orb_2.png",
+      "size": 21875,
+      "sha256": "f2483faa481369eefafca508165508837c5e8267e556f2dcda61afa2a1f8acc8"
+    },
+    {
+      "path": "tasks/BorrowShikigami/res/res_prologue_tip_orb_3.png",
+      "size": 16960,
+      "sha256": "99e08eb2fe7906c40dd4301392d55fe1264b4b4a8cd1c2c994eccda98035d401"
+    },
+    {
+      "path": "tasks/BorrowShikigami/res/res_prologue_tip_select_target.png",
+      "size": 20600,
+      "sha256": "177c278d95cddec1016e03c2026ea8ebaa678cbb8b41cd3a5b92af98819a3f41"
+    },
+    {
       "path": "tasks/BorrowShikigami/res/res_ubume_borrowed.png",
       "size": 4783,
       "sha256": "d2e25a9781e35a97add708720ab1a7923bd410d1117b9445a3d34aebde886ee1"
@@ -3365,6 +3585,11 @@
       "path": "tasks/BorrowShikigami/res/res_ubume_using.png",
       "size": 16619,
       "sha256": "fb6237ff85bc11b39ddcf89ca397bfd2810cdf5374a31ad4f8c12000e642e276"
+    },
+    {
+      "path": "tasks/BorrowShikigami/res/swipe.json",
+      "size": 198,
+      "sha256": "29a0ecf19fabbe68ef7ae769ad4cbe28937a6758bbf8480735cf225ecb7f75f1"
     },
     {
       "path": "tasks/BorrowShikigami/script_task.py",
@@ -6712,6 +6937,11 @@
       "sha256": "c2d550cabe9f507300e048bc32fe9af8e8643187720232eca9d6352242bc7ae2"
     },
     {
+      "path": "tasks/Chess/runtime/recovery.py",
+      "size": 11124,
+      "sha256": "9512e4619dc242730724f76e1c3a8e96661db61e8630ea8fdf37385489726e91"
+    },
+    {
       "path": "tasks/Chess/runtime/round_state.py",
       "size": 25259,
       "sha256": "baa78f84b059c41e50880fe3a157f58daf24d86ea6cefceacbcff254ecfeec20"
@@ -7410,6 +7640,11 @@
       "path": "tasks/Chess/strategy/__init__.py",
       "size": 68,
       "sha256": "170767cf6404d3708a42e517ab3526f08e289a321e72f792d13f0fc3429d8f11"
+    },
+    {
+      "path": "tasks/Chess/strategy/arakawa.py",
+      "size": 1499,
+      "sha256": "649cea786dd9d84b12d9ff4af6e0ec25486d2180c6626ef0d6f30f1b1cfcb570"
     },
     {
       "path": "tasks/Chess/strategy/custom_lineups.py",
@@ -10675,6 +10910,11 @@
       "path": "tasks/Component/Login/assets.py",
       "size": 373,
       "sha256": "2fd466989c0ae00f42ac4d5927479f7ea3e607f31019606bd1046ac921dc5ebe"
+    },
+    {
+      "path": "tasks/Component/Login/courtyard.py",
+      "size": 1595,
+      "sha256": "fe77cf8f7ef05160de48244106bf3edc15a11c728961db2ff84113ff389dd056"
     },
     {
       "path": "tasks/Component/Login/service.py",
@@ -16372,6 +16612,26 @@
       "sha256": "bff9b1163eadd13324bec6f55a7f08fce45da506a02dbc6fcd970078ab7e072d"
     },
     {
+      "path": "tasks/JadeScan/__init__.py",
+      "size": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "tasks/JadeScan/config.py",
+      "size": 224,
+      "sha256": "d81a8560faa1fb57ae20f45d8e3f0c24bffe0acfbaadb1306d5b796290e8ffae"
+    },
+    {
+      "path": "tasks/JadeScan/scan.py",
+      "size": 15162,
+      "sha256": "14a8d693564493b82f18037fd64f34da383ee48fa852b01aab04334db7c8818e"
+    },
+    {
+      "path": "tasks/JadeScan/script_task.py",
+      "size": 27893,
+      "sha256": "233cd30d8b025be6e8c016a7ffa86b334aaa45429ecaa0524795ab5176dbc227"
+    },
+    {
       "path": "tasks/KekkaiActivation/a/a_a_activate_gray.png",
       "size": 14115,
       "sha256": "af16aa468dbb137a0510bfe1af8c341583db50d2a3d8f2952b968c709edc92d1"
@@ -17620,6 +17880,26 @@
       "path": "tasks/MetaDemonTicket/ticket_farming.py",
       "size": 15718,
       "sha256": "fdbff7a68ee6d82efaa17808feee8a4a7f2bec4dec99c00972901a4a2ce67b31"
+    },
+    {
+      "path": "tasks/MultiAccount/awakening_assist.py",
+      "size": 6664,
+      "sha256": "9807602aad4a428c76a258468f335c02530230a4c6eb5d59b73554dd504718f7"
+    },
+    {
+      "path": "tasks/MultiAccount/config.py",
+      "size": 7225,
+      "sha256": "d44d52774f53f97b1fbd973d55a6955141b5e68be0ce53bbbd1870251aee7c88"
+    },
+    {
+      "path": "tasks/MultiAccount/costume_auto.py",
+      "size": 20314,
+      "sha256": "bdd7362ece5947736a0c48572676eeeb495b9d777e324dde17632cb266506ef3"
+    },
+    {
+      "path": "tasks/MultiAccount/script_task.py",
+      "size": 28283,
+      "sha256": "de2aa26f8e287671721c73828d444ec65d59ba8a16cea0bbd348e58082354ec8"
     },
     {
       "path": "tasks/MysteryShop/assets.py",
@@ -21675,296 +21955,6 @@
       "path": "onepush/providers/wechatworkbot.py",
       "size": 1134,
       "sha256": "f7680a86760188f80cc89b35e3eaaf04c939b0a3bad53a4048d5c64af2f54b5e"
-    },
-    {
-      "path": "tasks/ActivityShikigami/activities/gridwalk.py",
-      "size": 6759,
-      "sha256": "1344acdcfc3a6ff60433cb06d0e166e808979dfcce7f46ff32ea2c86a5eebb3a"
-    },
-    {
-      "path": "tasks/ActivityShikigami/as/exploration/exploration_event_story_skip_ensure.png",
-      "size": 6722,
-      "sha256": "2527fbbce4994c99fc5bd252ed0eac746ed342a43a5b7e0995cbdd34633953fb"
-    },
-    {
-      "path": "tasks/ActivityShikigami/as/gridwalk/click.json",
-      "size": 177,
-      "sha256": "b8c58c8444c8776e7246ef8a6ce5f103740344c555ea7fbd2d236b0d5c4c99eb"
-    },
-    {
-      "path": "tasks/ActivityShikigami/as/gridwalk/gridwalk_act_to_gridwalk_main.png",
-      "size": 14519,
-      "sha256": "502479150961288785f1ba81333d0633a70e1e7a960b19b34f9068acdd7faf7d"
-    },
-    {
-      "path": "tasks/ActivityShikigami/as/gridwalk/gridwalk_gridwalk_to_records.png",
-      "size": 3770,
-      "sha256": "423d789d3ab910c2381f1d5c05c35ebbd0c00186067a59595257c91e7d65acc1"
-    },
-    {
-      "path": "tasks/ActivityShikigami/as/gridwalk/gridwalk_gw_battle_fire.png",
-      "size": 8750,
-      "sha256": "8537f4c3a46b7a44b1aa01faf19953121fa87477d540e1ad82ed7a84aa8a14c5"
-    },
-    {
-      "path": "tasks/ActivityShikigami/as/gridwalk/gridwalk_gw_battle_to_records.png",
-      "size": 3837,
-      "sha256": "9dfa87ad30e1a5e5211c171e89e8a956def5e9a2b9f092252760ebbfca2e9d23"
-    },
-    {
-      "path": "tasks/ActivityShikigami/as/gridwalk/gridwalk_gw_to_next_floor.png",
-      "size": 27194,
-      "sha256": "e0d6f0ccc440c68e5efb18623cbf51cdf3436334cdac9310d889026ea84fa934"
-    },
-    {
-      "path": "tasks/ActivityShikigami/as/gridwalk/gridwalk_lock.png",
-      "size": 2355,
-      "sha256": "ead97503382e6aef1b1bd54f78a3afb947b7d23371aa3ff6bab2a04058203f6b"
-    },
-    {
-      "path": "tasks/ActivityShikigami/as/gridwalk/gridwalk_lock_battle.png",
-      "size": 2443,
-      "sha256": "bf44e272e8a867aafddc45a2073d3d14daafb630552c54f91b43afb2faeef52b"
-    },
-    {
-      "path": "tasks/ActivityShikigami/as/gridwalk/gridwalk_unlock.png",
-      "size": 2282,
-      "sha256": "a5e87cf56b28945565e9a2cead21915e0f13a2b44eb1acbf45988d083daa4baf"
-    },
-    {
-      "path": "tasks/ActivityShikigami/as/gridwalk/gridwalk_unlock_battle.png",
-      "size": 2348,
-      "sha256": "5483a2b48168fbb3c077a48620a56f411b6e323084ed961cea8c9e879fe16570"
-    },
-    {
-      "path": "tasks/ActivityShikigami/as/gridwalk/image.json",
-      "size": 2214,
-      "sha256": "94949bb2f9196245f3a266a4be6e3544c151754570f304742bcf193c98c606d8"
-    },
-    {
-      "path": "tasks/ActivityShikigami/as/gridwalk/ocr.json",
-      "size": 206,
-      "sha256": "fd59f333cadf1a1e66f99f8d5bd14aa93061a2fff03cfa092e937589e6c3fbea"
-    },
-    {
-      "path": "tasks/ActivityShikigami/as/gridwalk/pages.json",
-      "size": 302,
-      "sha256": "ee8b725107c2fbe927ef5b2b0883be49548da296993cc88fe02952675bd59a6a"
-    },
-    {
-      "path": "tasks/ActivityShikigami/as/navigation/page_check_gridwalk.png",
-      "size": 14793,
-      "sha256": "992e3e272c1f49ae7acb457e38d20d020301bd7f88ba9aa7b661f0d3b26b4755"
-    },
-    {
-      "path": "tasks/ActivityShikigami/as/navigation/scatter.json",
-      "size": 341,
-      "sha256": "a26158206254206d92ce5b3af066924d0b42e73976f41f7bff05848423d6bc3c"
-    },
-    {
-      "path": "tasks/ActivityShikigami/as/richman/richman_act_to_gridwalk_main.png",
-      "size": 13412,
-      "sha256": "09ca0c0181fad08962abc89c09f35d40abe0943e60f06ad4c6a226566baa3029"
-    },
-    {
-      "path": "tasks/BorrowShikigami/prologue.py",
-      "size": 11711,
-      "sha256": "49075e1676c9efee6cb90f26abdb712ad8715fa27a20609dfbcf4bd77fa83e4e"
-    },
-    {
-      "path": "tasks/BorrowShikigami/res/res_audio_pack_popup.png",
-      "size": 14827,
-      "sha256": "215ab5bd6b7cd24744c8b9e71481c73090bb25713f1472a36e033c0ec506a2a6"
-    },
-    {
-      "path": "tasks/BorrowShikigami/res/res_deploy_tray_open.png",
-      "size": 9174,
-      "sha256": "7956f188bae559684b0a382d91083594e481f27ce715e51fed1f02877e71aade"
-    },
-    {
-      "path": "tasks/BorrowShikigami/res/res_deploy_ubume_assist.png",
-      "size": 2640,
-      "sha256": "b630df362ef9cd15133dfdaf8f0b11b2a913deb615ca21c416bbd1a0c03e7297"
-    },
-    {
-      "path": "tasks/BorrowShikigami/res/res_deploy_ubume_deployed.png",
-      "size": 8511,
-      "sha256": "ba9e10a2bb616316bea1ee57bc81be83c1766e637f2e67fb1f3d5516500b4b04"
-    },
-    {
-      "path": "tasks/BorrowShikigami/res/res_prologue_battle_continue.png",
-      "size": 9618,
-      "sha256": "883030b34c77f140ff20f7cff8b974b5d447946cebb4108b2f2a0e4b000d0114"
-    },
-    {
-      "path": "tasks/BorrowShikigami/res/res_prologue_battle_manual.png",
-      "size": 5285,
-      "sha256": "899b25936c411749a463cc09bf659807ee937e32b0e092cf8bbbc0a0f79a328e"
-    },
-    {
-      "path": "tasks/BorrowShikigami/res/res_prologue_dialogue_kohaku.png",
-      "size": 4464,
-      "sha256": "3448e0e262d58c18146d94eb7e4574110a7f529aa5cabd01bf82410ee5175e04"
-    },
-    {
-      "path": "tasks/BorrowShikigami/res/res_prologue_dialogue_seimei.png",
-      "size": 5096,
-      "sha256": "79ff5c34e749f6015d4b99a78fb0f3140a5a294a8476b8182b94fcff49eda765"
-    },
-    {
-      "path": "tasks/BorrowShikigami/res/res_prologue_enemy_target.png",
-      "size": 2854,
-      "sha256": "9e4771a9b1cc6a4bbd84dcf76efc85064866296d36eb66dfe4e0cf49ea0078ea"
-    },
-    {
-      "path": "tasks/BorrowShikigami/res/res_prologue_seimei_shield_target.png",
-      "size": 3434,
-      "sha256": "51b9d4fa4b5b42a56e3494ddbd8cbb289f925356fea1847975b3cca051da561d"
-    },
-    {
-      "path": "tasks/BorrowShikigami/res/res_prologue_skill_blizzard.png",
-      "size": 6627,
-      "sha256": "51f934f76367a522b8b94de33cefefcd98258b3fd1047f3de9bab0c3900b3f99"
-    },
-    {
-      "path": "tasks/BorrowShikigami/res/res_prologue_skill_shield.png",
-      "size": 7078,
-      "sha256": "2de91d0e6f0771a0df77837e7190d8166098e8de8fc8f76995468f05fb746cec"
-    },
-    {
-      "path": "tasks/BorrowShikigami/res/res_prologue_summon_draw.png",
-      "size": 10882,
-      "sha256": "b210d392b5b951b6ed56cb4c007ded542e21c283319c6db53f10dadecee2ee2d"
-    },
-    {
-      "path": "tasks/BorrowShikigami/res/res_prologue_summon_jade.png",
-      "size": 7088,
-      "sha256": "36a9c0a00dfb027d38b413ec9fbcea8a493b3ac7c7298f0b2e4454ce20dfba0e"
-    },
-    {
-      "path": "tasks/BorrowShikigami/res/res_prologue_summon_lantern.png",
-      "size": 4096,
-      "sha256": "f8a35bc83dbca98f6f9b7da5221026432247eb118a7681d9fdeed2f808bfd18b"
-    },
-    {
-      "path": "tasks/BorrowShikigami/res/res_prologue_summon_mystery.png",
-      "size": 7324,
-      "sha256": "67250c4c6a1ef6bd95177cfa470267f8acc30f425a4eb3b5af631d13ee11ab28"
-    },
-    {
-      "path": "tasks/BorrowShikigami/res/res_prologue_summon_normal.png",
-      "size": 7392,
-      "sha256": "5e36dd46728278be91c40d76669df4f1bd05d959f90330db17056f91d95c906e"
-    },
-    {
-      "path": "tasks/BorrowShikigami/res/res_prologue_summon_room.png",
-      "size": 5250,
-      "sha256": "82937605a979a0be9dbaa61212c1689d88078e6f42d2d8573f42e2fb7beed7bd"
-    },
-    {
-      "path": "tasks/BorrowShikigami/res/res_prologue_tip_action_bar.png",
-      "size": 16096,
-      "sha256": "a0f7e0f2b569c788cc2ae7dc99e4ae07bab7312ca370aa561748f68fde94919d"
-    },
-    {
-      "path": "tasks/BorrowShikigami/res/res_prologue_tip_basic_skill.png",
-      "size": 17742,
-      "sha256": "bcdd73cd85e6340e9d0f4fd3bb1981a7b980cda509895f44c507ab2efeaa250a"
-    },
-    {
-      "path": "tasks/BorrowShikigami/res/res_prologue_tip_cooldown.png",
-      "size": 18107,
-      "sha256": "22236a3063f13f00cf6e54807c57a7503f73c355cb9d8ac65bc1a581da2d7b64"
-    },
-    {
-      "path": "tasks/BorrowShikigami/res/res_prologue_tip_orb_1.png",
-      "size": 20992,
-      "sha256": "7acd45699872c03be959f3351103da31eb9da40ec08aeb9a3523a84a7cbeac3f"
-    },
-    {
-      "path": "tasks/BorrowShikigami/res/res_prologue_tip_orb_2.png",
-      "size": 21875,
-      "sha256": "f2483faa481369eefafca508165508837c5e8267e556f2dcda61afa2a1f8acc8"
-    },
-    {
-      "path": "tasks/BorrowShikigami/res/res_prologue_tip_orb_3.png",
-      "size": 16960,
-      "sha256": "99e08eb2fe7906c40dd4301392d55fe1264b4b4a8cd1c2c994eccda98035d401"
-    },
-    {
-      "path": "tasks/BorrowShikigami/res/res_prologue_tip_select_target.png",
-      "size": 20600,
-      "sha256": "177c278d95cddec1016e03c2026ea8ebaa678cbb8b41cd3a5b92af98819a3f41"
-    },
-    {
-      "path": "tasks/BorrowShikigami/res/swipe.json",
-      "size": 198,
-      "sha256": "29a0ecf19fabbe68ef7ae769ad4cbe28937a6758bbf8480735cf225ecb7f75f1"
-    },
-    {
-      "path": "tasks/MultiAccount/awakening_assist.py",
-      "size": 6664,
-      "sha256": "9807602aad4a428c76a258468f335c02530230a4c6eb5d59b73554dd504718f7"
-    },
-    {
-      "path": "tasks/MultiAccount/config.py",
-      "size": 7225,
-      "sha256": "d44d52774f53f97b1fbd973d55a6955141b5e68be0ce53bbbd1870251aee7c88"
-    },
-    {
-      "path": "tasks/MultiAccount/costume_auto.py",
-      "size": 20314,
-      "sha256": "bdd7362ece5947736a0c48572676eeeb495b9d777e324dde17632cb266506ef3"
-    },
-    {
-      "path": "tasks/MultiAccount/script_task.py",
-      "size": 28283,
-      "sha256": "de2aa26f8e287671721c73828d444ec65d59ba8a16cea0bbd348e58082354ec8"
-    },
-    {
-      "path": "tasks/Chess/runtime/recovery.py",
-      "size": 11124,
-      "sha256": "9512e4619dc242730724f76e1c3a8e96661db61e8630ea8fdf37385489726e91"
-    },
-    {
-      "path": "tasks/Chess/strategy/arakawa.py",
-      "size": 1499,
-      "sha256": "649cea786dd9d84b12d9ff4af6e0ec25486d2180c6626ef0d6f30f1b1cfcb570"
-    },
-    {
-      "path": "tasks/Component/Login/courtyard.py",
-      "size": 1595,
-      "sha256": "fe77cf8f7ef05160de48244106bf3edc15a11c728961db2ff84113ff389dd056"
-    },
-    {
-      "path": "tasks/JadeScan/__init__.py",
-      "size": 0,
-      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
-    },
-    {
-      "path": "tasks/JadeScan/config.py",
-      "size": 224,
-      "sha256": "d81a8560faa1fb57ae20f45d8e3f0c24bffe0acfbaadb1306d5b796290e8ffae"
-    },
-    {
-      "path": "tasks/JadeScan/scan.py",
-      "size": 13863,
-      "sha256": "a05b4e4cfe0d2494280458e75818a76d31e9d2b1d2c4a44391b56fbfd3f24904"
-    },
-    {
-      "path": "tasks/JadeScan/script_task.py",
-      "size": 27717,
-      "sha256": "a3804123de4bece6dda8252c14b94580d47d36424286c843dfa6ad1e360dc295"
     }
-  ],
-  "patchInfo": {
-    "baseArchiveSha256": "fbae08ea8321d014970dda514995a4516b1d99048e649b1ead1255afe2258a42",
-    "baseRuntimeVersion": "1.0.6.24",
-    "patchedFiles": [
-      "tasks/JadeScan/scan.py",
-      "tasks/JadeScan/script_task.py"
-    ],
-    "description": "patch23 + dist23 之后的提交：优化勾协统计（JadeScan）的识别与汇总逻辑，补充 check_jade_scan 离线自检脚本。",
-    "removedFiles": []
-  }
+  ]
 }
